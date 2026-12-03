@@ -20,9 +20,8 @@ latex
 latexconfig
 latex-lab
 l3kernel
-l3backend
 l3packages
-pdfmanagement-testphase
+pdfmanagement
 tagpdf
 luamml
 lualatex-math
