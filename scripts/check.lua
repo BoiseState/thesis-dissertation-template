@@ -155,7 +155,7 @@ local function check_log(log)
 end
 
 local function lint()
-  local cmd = "chktex -l .chktexrc -q -v0 -f \"%f:%l: warning %n: %m!n\" "
+  local cmd = "chktex -l .chktexrc -q -v0 "
     .. table.concat(sources, " ") .. " 2>&1"
   print("> " .. cmd)
   local pipe = assert(io.popen(cmd))

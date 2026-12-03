@@ -4,9 +4,12 @@
 %   Author, Imaginary. 2011. This Is an Example Source. Boise, ID: Boise
 %   State University Publishing.
 %
-% A copy of chicagoa.bst (Glenn Paulley, 1992) with two changes: first
-% names are spelled out instead of abbreviated, and the year follows the
-% author as "2011." instead of "(2011)." Use it with natbib.
+% A copy of chicagoa.bst (Glenn Paulley, 1992) with these changes: first
+% names are spelled out instead of abbreviated; the year follows the author
+% as "2011." instead of "(2011)."; titles keep the capitalization from the
+% .bib file (Chicago uses headline style); entries end with their DOI or
+% URL; @online is treated like @misc; and PhD theses say "PhD diss."
+% Use it with natbib.
 %
 %%% ====================================================================
 %%%  @BibTeX-style-file{
@@ -166,6 +169,7 @@ ENTRY
   { address
     annotation
     author
+    doi
     booktitle
     chapter
     edition
@@ -184,6 +188,7 @@ ENTRY
     series
     title
     type
+    url
     volume
     year
   }
@@ -292,8 +297,24 @@ FUNCTION {output.year.check}
 }
 
 
+% The DOI as a link, or else the URL, or else nothing.
+FUNCTION {format.doi.url}
+{ doi empty$
+    { url empty$
+        { "" }
+        { "\url{" url * "}" * }
+      if$
+    }
+    { "\url{https://doi.org/" doi * "}" * }
+  if$
+}
+
 FUNCTION {fin.entry}
 { add.period$
+  format.doi.url duplicate$ empty$
+    'pop$
+    { " " swap$ * * add.period$ }
+  if$
   write$
   newline$
 }
@@ -559,7 +580,7 @@ FUNCTION {format.editors}
 FUNCTION {format.title}
 { title empty$
     { "" }
-    { title "t" change.case$ }
+    { title }
   if$
 }
 
@@ -1286,7 +1307,7 @@ FUNCTION {phdthesis}
   format.btitle
   "title" output.check
   new.block
-  "Ph.\ D. thesis" format.thesis.type output.nonnull
+  "PhD diss." format.thesis.type output.nonnull
   school "school" output.check
   address output
   new.block
@@ -1356,6 +1377,8 @@ FUNCTION {unpublished}
 }
 
 FUNCTION {default.type} { misc }
+
+FUNCTION {online} { misc }
 
 MACRO {jan} {"January"}
 

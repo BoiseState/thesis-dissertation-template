@@ -131,8 +131,13 @@
 %% Document information ------------------------------------------------------
 
 \newcommand\bsu@title{}
+\newcommand\bsu@pdftitle{}
 \newcommand\bsu@author{}
-\RenewDocumentCommand\title{m}{\renewcommand\bsu@title{#1}}
+% \title[plain text for the PDF properties]{Title}. The optional argument is
+% for titles with math or commands that do not make sense as plain text.
+\RenewDocumentCommand\title{o m}{%
+  \renewcommand\bsu@title{#2}%
+  \IfValueTF{#1}{\renewcommand\bsu@pdftitle{#1}}{\renewcommand\bsu@pdftitle{#2}}}
 \RenewDocumentCommand\author{m}{\renewcommand\bsu@author{#1}}
 \newcommand\bsu@degree{Master of Science}
 \NewDocumentCommand\degree{m}{\renewcommand\bsu@degree{#1}}
@@ -167,7 +172,7 @@
   \IfValueT{#1}{\renewcommand\bsu@licenselogo{#1}}}
 
 \AtBeginDocument{%
-  \hypersetup{pdftitle={\bsu@title}, pdfauthor={\bsu@author}}}
+  \hypersetup{pdftitle={\bsu@pdftitle}, pdfauthor={\bsu@author}}}
 
 \ExplSyntaxOn
 \cs_new:Npn \bsu@Doctypecap { \text_titlecase_first:n { \bsu@doctype } }
@@ -181,7 +186,16 @@
 % no number, so the dedication is page iv. A proposal gets a title page and
 % an acceptance page instead.
 
+% Warn about information the front pages need but that was never given.
+\newcommand\bsu@require[2]{%
+  \ifx#1\@empty
+    \ClassWarningNoLine{bsu-cs}{No \string#2 given; the front pages need it}%
+  \fi}
 \renewcommand\maketitle{%
+  \bsu@require\bsu@title\title
+  \bsu@require\bsu@author\author
+  \bsu@require\bsu@chair\advisor
+  \ifbsu@proposal\else\bsu@require\bsu@defensedate\defenseDate\fi
   \bsu@titlepage
   \ifbsu@proposal
     \bsu@proposalpage
@@ -234,8 +248,12 @@
 % Approval page, laid out as in the Word template: single spaced, the first
 % two lines in 14 pt (the second bold), the title in a paragraph that hangs
 % at 2 in, and the date and committee roles at a tab 3 in from the margin.
+% A name and its role. Either one wraps within its column if it is long.
 \newcommand\bsu@committeeline[2]{%
-  \par\noindent\makebox[3in][l]{#1}#2\par}
+  \par\noindent
+  \parbox[t]{3in}{\raggedright\hangindent=1em #1}%
+  \parbox[t]{\dimexpr\linewidth-3in\relax}{\raggedright\hangindent=1em #2}%
+  \par}
 
 \newcommand\bsu@approvalpage{%
   \thispagestyle{empty}%
@@ -309,11 +327,42 @@
 \renewcommand\listtablename{List of Tables}
 \renewcommand\bibname{References}
 
-\newcommand\bsu@numberword[1]{%
-  \ifcase#1 Zero\or One\or Two\or Three\or Four\or Five\or Six\or Seven\or
-  Eight\or Nine\or Ten\or Eleven\or Twelve\or Thirteen\or Fourteen\or
-  Fifteen\or Sixteen\or Seventeen\or Eighteen\or Nineteen\or Twenty\else
-  \number#1\fi}
+% Chapter numbers in words, as in the Word template: One, ..., Twenty-One,
+% ..., Ninety-Nine. Expandable, since it goes into the table of contents.
+\ExplSyntaxOn
+\cs_new:Npn \__bsu_word_small:n #1
+  {
+    \int_case:nn {#1}
+      {
+        {0}{Zero} {1}{One} {2}{Two} {3}{Three} {4}{Four} {5}{Five}
+        {6}{Six} {7}{Seven} {8}{Eight} {9}{Nine} {10}{Ten} {11}{Eleven}
+        {12}{Twelve} {13}{Thirteen} {14}{Fourteen} {15}{Fifteen}
+        {16}{Sixteen} {17}{Seventeen} {18}{Eighteen} {19}{Nineteen}
+      }
+  }
+\cs_new:Npn \__bsu_word_tens:n #1
+  {
+    \int_case:nn {#1}
+      {
+        {2}{Twenty} {3}{Thirty} {4}{Forty} {5}{Fifty} {6}{Sixty}
+        {7}{Seventy} {8}{Eighty} {9}{Ninety}
+      }
+  }
+\cs_new:Npn \bsu@numberword #1
+  {
+    \int_compare:nNnTF {#1} < { 20 }
+      { \__bsu_word_small:n {#1} }
+      {
+        \int_compare:nNnTF {#1} < { 100 }
+          {
+            \__bsu_word_tens:n { \int_div_truncate:nn {#1} { 10 } }
+            \int_compare:nNnF { \int_mod:nn {#1} { 10 } } = { 0 }
+              { - \__bsu_word_small:n { \int_mod:nn {#1} { 10 } } } % chktex 8 (Twenty-One)
+          }
+          { \int_eval:n {#1} }
+      }
+  }
+\ExplSyntaxOff
 
 % Text that comes before the title of the chapter, also used in the table of
 % contents.
@@ -347,46 +396,34 @@
 \setcounter{secnumdepth}{0}
 \setcounter{tocdepth}{1}
 
-% Underline that still allows line breaks: each word is underlined and so
-% is the space between words.
-\newcommand\bsu@rule{\leaders\hrule height -1.6pt depth 2.2pt}
-% Underline one word by drawing the rule under the word's box.
-\newcommand\bsu@ulword[1]{%
-  \setbox\z@\hbox{#1}\bsu@rule\hskip\wd\z@\kern-\wd\z@\box\z@}
-\ExplSyntaxOn
-\seq_new:N \l__bsu_words_seq
-\cs_new_protected:Npn \bsu@underline #1
-  {
-    \seq_set_split:Nnn \l__bsu_words_seq { ~ } {#1} % chktex 39 (expl3 spacing)
-    \seq_set_map:NNn \l__bsu_words_seq \l__bsu_words_seq
-      { \exp_not:n { \bsu@ulword {##1} } }
-    \seq_use:Nn \l__bsu_words_seq
-      { \bsu@rule \hskip \fontdimen2\font plus \fontdimen3\font
-        minus \fontdimen4\font \scan_stop: }
-  }
-\ExplSyntaxOff
+% Underline that allows line breaks and math, from lua-ul.
+\RequirePackage{lua-ul}
 
 \renewcommand\section{\@startsection{section}{1}{\z@}{\z@}{1sp}%
   {\normalfont\centering\bfseries}}
 \newcommand\bsu@@subsection{\@startsection{subsection}{2}{\z@}{\z@}{1sp}%
   {\normalfont\raggedright}}
-\newcommand\bsu@@subsubsection{\@startsection{subsubsection}{3}{0.5in}{\z@}%
+% Word indents only the first line of Heading 5, and Heading 6 has a 0.5 in
+% left indent plus a 0.5 in first line. \@startsection would hang every line
+% at its indent, so these put the indent in the heading text instead.
+\newcommand\bsu@@subsubsection{\@startsection{subsubsection}{3}{\z@}{\z@}%
   {1sp}{\normalfont\raggedright}}
-\newcommand\bsu@@paragraph{\@startsection{paragraph}{4}{1in}{\z@}{1sp}%
-  {\normalfont\raggedright}}
+\newcommand\bsu@@paragraph{\@startsection{paragraph}{4}{\z@}{\z@}{1sp}%
+  {\normalfont\raggedright\setlength\leftskip{0.5in}}}
 
 % Wrap the lower headings so the title is underlined in the text but not in
 % the table of contents or the PDF bookmarks.
-\newcommand\bsu@ulheading[4]{%
-  \IfBooleanTF{#2}%
-    {#1*{\bsu@underline{#4}}}%
-    {#1[\IfValueTF{#3}{#3}{#4}]{\bsu@underline{#4}}}}
+% #2 is the first-line indent.
+\newcommand\bsu@ulheading[5]{%
+  \IfBooleanTF{#3}%
+    {#1*{\hspace*{#2}\underLine{#5}}}%
+    {#1[\IfValueTF{#4}{#4}{#5}]{\hspace*{#2}\underLine{#5}}}}
 \RenewDocumentCommand\subsection{s o m}{%
-  \bsu@ulheading\bsu@@subsection{#1}{#2}{#3}}
+  \bsu@ulheading\bsu@@subsection{\z@}{#1}{#2}{#3}}
 \RenewDocumentCommand\subsubsection{s o m}{%
-  \bsu@ulheading\bsu@@subsubsection{#1}{#2}{#3}}
+  \bsu@ulheading\bsu@@subsubsection{0.5in}{#1}{#2}{#3}}
 \RenewDocumentCommand\paragraph{s o m}{%
-  \bsu@ulheading\bsu@@paragraph{#1}{#2}{#3}}
+  \bsu@ulheading\bsu@@paragraph{0.5in}{#1}{#2}{#3}}
 
 %% Front matter sections -----------------------------------------------------
 
@@ -517,6 +554,27 @@
 % right above the table.
 \AddToHook{env/tabular/begin}{\singlespacing}
 \AddToHook{env/table/begin}{\singlespacing}
+
+% longtable: single spaced, aligned left, and captioned like other tables.
+% This replaces the tagging code's version of \LT@makecaption and keeps its
+% tagging steps.
+\AddToHook{env/longtable/begin}{\singlespacing}
+\def\bsu@LTmakecaption#1#2#3{%
+  \LT@mcol\LT@cols{@{}l@{}}{%
+    \ifcsname l__socket_tagsupport/parbox/before_plug_str\endcsname
+      \AssignTaggingSocketPlug{parbox/before}{noop}%
+      \AssignTaggingSocketPlug{parbox/after}{noop}%
+    \fi
+    \hbox to\z@{\parbox[t]{\linewidth}{%
+      \reset@font\bfseries\raggedright\setlength\leftskip{1in}%
+      \noindent#1{\hspace*{-1in}\makebox[1in][l]{#2}}#3%
+      \endgraf\vskip\baselineskip}%
+    \hss}}}
+% Done at \begin{document}, after the tagging code has patched longtable.
+\AddToHook{begindocument/before}{%
+  \@ifpackageloaded{longtable}{%
+    \setlength\LTleft{\z@}\setlength\LTright{\fill}%
+    \let\LT@makecaption\bsu@LTmakecaption}{}}
 
 % Code: the kernel's verbatim environment is fully tagged (each line becomes a
 % code line), unlike listings or minted. Set it single spaced in smaller type.

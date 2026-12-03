@@ -131,6 +131,9 @@ there to catch that.
 - **The code environment** replaces `\@xverbatim` so verbatim reads up to
   `\end{code}`, then closes the verbatim and the figure with real `\end`
   commands so the tagging code sees ordinary environments.
+- **longtable captions** (`\bsu@LTmakecaption`) replace the tagging code's
+  `\LT@makecaption` at `\begin{document}`, after the tagging code patches
+  longtable, and keep its parbox socket settings.
 - **Appendices** use a copy of the original `\chapter` made with
   `\NewCommandCopy`, not `\let`, because `\chapter` is a robust command.
 
@@ -297,6 +300,12 @@ skipping anything installed, and builds the sample once. `--verapdf`
 - **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
   Windows script use TeX Live.
 - **Windows CI:** builds and checks logs but does not run veraPDF.
+- **Missing characters:** LuaTeX cannot stop the build on a character the
+  font lacks (pdfTeX and XeTeX can, with `\tracinglostchars=3`), so a
+  student only sees `Missing character` in the log. `check.lua` fails on
+  it for the samples.
+- **Landscape pages:** pdflscape turns the whole page, so the page number
+  and the 1.5 in binding margin turn with it.
 - **Sample PDFs online:** the fork planned to publish them with GitHub Pages
   on every push but did not set it up. Until then, they are on releases and
   in the check workflow's downloads.
