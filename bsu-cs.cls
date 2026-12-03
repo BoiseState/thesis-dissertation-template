@@ -210,25 +210,31 @@
   \end{center}
   \clearpage}
 
+% Approval page, laid out as in the Word template: single spaced, the first
+% two lines in 14 pt (the second bold), the title in a paragraph that hangs
+% at 2 in, and the date and committee roles at a tab 3 in from the margin.
 \newcommand\bsu@committeeline[2]{%
-  \par\noindent\hspace*{0.5in}\makebox[2.5in][l]{#1}#2\par}
+  \par\noindent\makebox[3in][l]{#1}#2\par}
 
 \newcommand\bsu@approvalpage{%
   \thispagestyle{empty}%
   \begin{singlespace}
     \setlength\parskip{12pt}%
-    \begin{center}
-      BOISE STATE UNIVERSITY GRADUATE COLLEGE\par\vspace{12pt}
-      DEFENSE COMMITTEE AND FINAL READING APPROVALS\par\vspace{12pt}
+    {\centering
+      {\fontsize{14}{17}\selectfont
+        BOISE STATE UNIVERSITY GRADUATE COLLEGE\par}\vspace{12pt}
+      {\fontsize{14}{17}\selectfont\bfseries
+        DEFENSE COMMITTEE AND FINAL READING APPROVALS\par}\vspace{12pt}
       of the \bsu@doctype\ submitted by\par\vspace{12pt}
-      \bsu@author\par\vspace{12pt}
-    \end{center}
-    {\setlength\leftskip{2in}\raggedright\hyphenpenalty\@M
+      \bsu@author\par\vspace{12pt}}
+    % Justified with no hyphenation, as in the Word template.
+    {\setlength\leftskip{2in}\hyphenpenalty\@M\exhyphenpenalty\@M
+      \emergencystretch=3em
       \noindent\hspace*{-2in}%
       \makebox[2in][l]{\bsu@Doctypecap\ Title:}%
       \bsu@title\par}
-    \noindent\hspace*{0.5in}\makebox[2.5in][l]{Date of Final Oral
-      Examination:}\bsu@defensedate\par
+    \noindent\makebox[3in][l]{Date of Final Oral Examination:}%
+      \bsu@defensedate\par
     \noindent The following individuals read and discussed the
     \bsu@doctype\ submitted by student \bsu@author, and they evaluated the
     student's presentation and response to questions during the final oral
