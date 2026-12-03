@@ -1,0 +1,32 @@
+name: check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the templates and check the LaTeX logs
+        run: make logs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfs
+          path: "*.pdf"
+
+  accessibility:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdfs
+      - name: Validate PDF/UA-2 with veraPDF
+        env:
+          VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
+        run: scripts/check-pdfs.sh bsu-thesis-dissertation-template.pdf bsu-proposal.pdf

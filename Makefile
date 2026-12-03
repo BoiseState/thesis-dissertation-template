@@ -1,25 +1,33 @@
-.SUFFIXES: .tex .pdf
-OBJS= bsu-thesis-dissertation-template.pdf bsu-proposal.pdf
+# Build the templates and check that the PDFs are accessible.
+#
+#   make           build the PDFs
+#   make check     build, then check the logs and validate PDF/UA-2
+#   make figures   rebuild the example figure
+#   make clean     remove build files
 
-.tex.pdf:
-	@latexmk -pdf -latexoption=-shell-escape $<
+DOCS = bsu-thesis-dissertation-template bsu-proposal
+PDFS = $(DOCS:=.pdf)
+LOGS = $(DOCS:=.log)
 
-all: $(OBJS)
+.PHONY: all pdf check logs accessibility figures clean
 
-.PHONY: clean
+all: pdf
+
+pdf:
+	latexmk -interaction=nonstopmode -halt-on-error $(DOCS:=.tex)
+
+logs: pdf
+	scripts/check-logs.sh $(LOGS)
+
+accessibility: pdf
+	scripts/check-pdfs.sh $(PDFS)
+
+check: logs accessibility
+
+figures:
+	cd figures && lualatex -interaction=nonstopmode -halt-on-error points-by-team.tex
+	rm -f figures/points-by-team.aux figures/points-by-team.log
+
 clean:
-	-rm -f *.fls \
-		*.fdb_latexmk \
-		*.log \
-		*.aux \
-		*.dvi \
-		*.toc \
-		*.aux \
-		*.lot \
-		*.lof \
-		*.ps \
-		*.out
-
-.PHONY: realclean
-realclean:  clean
-	-rm $(OBJS)
+	latexmk -C $(DOCS:=.tex)
+	rm -f *.bbl *.run.xml

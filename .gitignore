@@ -1,15 +1,23 @@
-bsu-proposal.pdf
-bsu-thesis-dissertation-template.pdf
-*.fls
-*.fdb_latexmk
-*.log
+# Built PDFs (CI builds them; figures/*.pdf are inputs and stay tracked)
+/*.pdf
+
+# LaTeX build files
 *.aux
-*.synctex.gz
+*.bbl
+*.bcf
+*.blg
 *.dvi
-*.toc
-*.aux
-*.lot
+*.fdb_latexmk
+*.fls
 *.lof
-*.ps
+*.log
+*.lot
 *.out
+*.ps
+*.run.xml
+*.synctex.gz
+*.toc
+*-luamml-mathml.html
+
+# Editor files
 auto/

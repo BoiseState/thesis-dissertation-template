@@ -1,0 +1,3 @@
+#!/bin/sh
+# Build both templates and check them before anything is pushed.
+exec make check
