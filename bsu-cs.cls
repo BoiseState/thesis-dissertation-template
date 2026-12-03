@@ -371,11 +371,12 @@
   {\bsu@frontheading{AI Use Disclosure Statement}}{\clearpage}
 \newenvironment{abstract}{\bsu@frontheading{Abstract}}{\clearpage}
 
-% List of abbreviations: \item[BSU] Boise State University
+% List of abbreviations: \item[BSU] Boise State University. The abbreviation
+% starts at the margin and the definition at 1.5 in, as in the Word template.
 \newenvironment{abbreviations}
   {\bsu@frontheading{List of Abbreviations}%
    \begin{list}{}{%
-     \setlength\leftmargin{2in}\setlength\labelwidth{1.5in}%
+     \setlength\leftmargin{1.5in}\setlength\labelwidth{1.5in}%
      \setlength\itemindent{0pt}%
      \setlength\labelsep{0pt}\setlength\itemsep{0pt}%
      \setlength\parsep{0pt}\setlength\topsep{0pt}%
@@ -454,9 +455,9 @@
 \newcommand\bsu@floatline[4]{%
   \bsu@tocline{1}{0pt}{1in}{\makebox[1in][l]{#1~#3}#4}{#2}}
 
-%% Captions: bold, "Figure 1.1" then a space then the title. Figure captions
-%% are centered and go below the figure; table captions are left aligned and
-%% go above the table.
+%% Captions: bold. Figure captions are centered and go below the figure.
+%% Table captions are left aligned, go above the table, and put the title at
+%% 1 in with a hanging indent, as in the Word template.
 
 \setlength\abovecaptionskip{6pt}
 \setlength\belowcaptionskip{6pt}
@@ -468,11 +469,20 @@
     \vskip\abovecaptionskip
     \UseTaggingSocket{caption/begin}{\@current@float@struct}%
     {\normalfont\bfseries\singlespacing
-      \ifx\@captype\bsu@figuretype\centering\else\raggedright\fi
-      \UseTaggingSocket{caption/label/begin}%
-      #1%
-      \UseTaggingSocket{caption/label/end}%
-      \quad
+      \ifx\@captype\bsu@figuretype
+        % Figure: centered, with a space after the number.
+        \centering
+        \UseTaggingSocket{caption/label/begin}%
+        #1%
+        \UseTaggingSocket{caption/label/end}%
+        \quad
+      \else
+        % Table: left aligned, the title at 1 in with a hanging indent.
+        \raggedright\setlength\leftskip{1in}%
+        \UseTaggingSocket{caption/label/begin}%
+        \noindent\hspace*{-1in}\makebox[1in][l]{#1}%
+        \UseTaggingSocket{caption/label/end}%
+      \fi
       \UseTaggingSocket{para/begin}%
       #2\par}%
     \UseTaggingSocket{caption/end}%
