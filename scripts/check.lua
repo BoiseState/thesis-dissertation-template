@@ -197,6 +197,14 @@ for _, v in ipairs(variants) do
     text = replace(text, e[1], e[2])
   end
   local base = "build/" .. v.name
+  -- Start each variant from scratch so stale latexmk records cannot make
+  -- it skip a build whose PDF is gone.
+  for file in lfs.dir("build") do
+    if file:sub(1, #v.name + 1) == v.name .. "." or
+        file:sub(1, #v.name + 1) == v.name .. "-" then
+      os.remove("build/" .. file)
+    end
+  end
   write(base .. ".tex", text)
   if build(base .. ".tex", "build") then
     ok = check_log(base .. ".log") and ok
