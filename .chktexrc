@@ -11,3 +11,9 @@ Silent {
   \tableofcontents \listoffigures \listoftables \centering \raggedright
   \noindent \par \clearpage \newpage \hline \toprule \midrule \bottomrule
 }
+
+# Drop the extra rules some systems add in their own chktexrc (Ubuntu's
+# flags the catcode trick in the class's code environment), so the lint
+# gives the same result everywhere.
+UserWarnRegex = { }
+UserWarn = { }
