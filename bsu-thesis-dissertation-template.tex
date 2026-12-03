@@ -271,13 +271,13 @@ for a figure.
 
 \section{Table Formatting}
 
-Table captions are left aligned and in bold, and go above the table on the
-same page. The contents of a table may be single spaced. Table~\ref{tab:example}
+Tables are aligned left, so do not add \verb|\centering| to them. Table
+captions are left aligned and in bold, and go above the table on the same
+page. The contents of a table may be single spaced. Table~\ref{tab:example}
 is an example.
 
 \begin{table}[htbp]
   \caption{Example Results for Three Methods}\label{tab:example}
-  \centering
   \begin{tabular}{lrr}
     \toprule
     Method & Accuracy (\%) & Time (s) \\
@@ -330,7 +330,6 @@ after the ``APPENDIX A'' page, and both appear in the table of contents.
 \begin{landscape}
 \begin{table}[p]
   \caption{Running Time in Seconds by Input Size}\label{tab:wide}
-  \centering
   \begin{tabular}{lrrrrrrrr}
     \toprule
     Method & 1K & 2K & 4K & 8K & 16K & 32K & 64K & 128K \\
