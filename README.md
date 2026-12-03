@@ -60,8 +60,9 @@ and PDF tagging. You still need to:
   decorative images.
 - Give every table a header row. The templates mark the first row as the
   header with `\tagpdfsetup{table/header-rows={1}}`.
-- Put code in a `verbatim` environment inside a figure, as the template
-  shows. The `listings` and `minted` packages break tagging.
+- Put code in a `code` environment, which makes a captioned figure:
+  `\begin{code}{Caption}` ... `\end{code}`. The `listings` and `minted`
+  packages break tagging.
 - Check a package on the [tagging status
   list](https://latex3.github.io/tagging-project/tagging-status/) before you
   add it. Some common ones (caption, listings, titlesec, tocloft, float,

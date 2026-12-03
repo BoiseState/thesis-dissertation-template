@@ -250,21 +250,22 @@ to see.
 
 \section{Code}
 
-Put code in a \texttt{verbatim} environment inside a figure, as in
-Figure~\ref{fig:code}, so it gets a caption and appears in the list of
-figures. The class sets it single spaced in smaller type. Screen readers
-read it line by line as code, which is why the template does not use the
+Put code in a \texttt{code} environment, as in Figure~\ref{fig:code}. It is
+a figure, so it gets a caption below it and appears in the list of figures.
+The class sets the code single spaced in smaller type, and screen readers
+read it line by line as code. That is why the template does not use the
 \texttt{listings} or \texttt{minted} packages: they break the PDF tagging.
 
-\begin{figure}[htbp]
-\begin{verbatim}
+\begin{code}{A Function That Adds Two Numbers\label{fig:code}}
 int add(int a, int b)
 {
     return a + b;
 }
-\end{verbatim}
-  \caption{A Function That Adds Two Numbers}\label{fig:code}
-\end{figure}
+\end{code}
+
+Write the code exactly as it should appear, with no escaping. An optional
+placement such as \verb|\begin{code}[t]{Caption}| works the same way it does
+for a figure.
 
 \chapter{Tables}\label{ch:tables}
 

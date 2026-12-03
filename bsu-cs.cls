@@ -492,10 +492,28 @@
 \AtBeginEnvironment{tabular}{\singlespacing}
 
 % Code: the kernel's verbatim environment is fully tagged (each line becomes a
-% code line), unlike listings or minted. Set it single spaced in smaller type
-% and put it in a figure to give it a caption.
-\AtBeginEnvironment{verbatim}{%
+% code line), unlike listings or minted. Set it single spaced in smaller type.
+\newcommand\bsu@codestyle{%
   \singlespacing\small\setlength\topsep{0pt}\setlength\partopsep{0pt}}
+\AtBeginEnvironment{verbatim}{\bsu@codestyle}
+
+% \begin{code}[placement]{Caption} ... \end{code}
+% A figure holding verbatim code, with the caption below it. Put a \label in
+% the caption to refer to it. The code is read up to \end{code}, the same way
+% verbatim reads up to \end{verbatim}; then the verbatim and the figure are
+% closed with \end so the tagging code sees ordinary environments.
+\begingroup
+  \catcode`|=0 \catcode`[=1 \catcode`]=2
+  \catcode`\{=12 \catcode`\}=12 \catcode`\\=12
+  |gdef|bsu@xcode#1\end{code}[#1|end[verbatim]|bsu@endcode|end[code]]
+|endgroup
+\newcommand\bsu@endcode{\caption{\bsu@codecaption}\end{figure}}
+\NewDocumentEnvironment{code}{O{htbp} m}
+  {\begin{figure}[#1]%
+   \def\bsu@codecaption{#2}%
+   \let\@xverbatim\bsu@xcode
+   \begin{verbatim}}
+  {}
 
 %% Appendices ------------------------------------------------------------------
 %
