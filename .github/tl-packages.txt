@@ -67,3 +67,4 @@ tools
 unicode-math
 url
 xcolor
+chktex

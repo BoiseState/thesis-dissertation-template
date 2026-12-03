@@ -15,7 +15,7 @@ jobs:
   ubuntu:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash scripts/install/ubuntu.sh --no-editor --verapdf
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: texlua scripts/check.lua
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash scripts/install/fedora.sh --no-editor --verapdf
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: texlua scripts/check.lua
@@ -32,7 +32,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash scripts/install/mac.sh --no-editor --verapdf
       - run: echo /Library/TeX/texbin >> "$GITHUB_PATH"
       - run: texlua scripts/check.lua
@@ -40,7 +40,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./scripts/install/windows.ps1 -NoEditor -VeraPDF
         shell: pwsh
       # Later steps do not see PATH changes made in the registry.

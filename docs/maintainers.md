@@ -146,11 +146,11 @@ top of the capitals should be at 144 pt (2 in) and 162 pt (2.25 in).
 texlua scripts/check.lua
 ```
 
-This builds both samples and three variants with other class options
+This lints the class, the samples, and the figure source with chktex,
+builds both samples and three variants with other class options
 (`dissertation,oneside`, `project` with a Creative Commons license, and
-`dissertation,proposal`), fails if a log shows undefined references,
-missing characters, or tagging warnings, and validates every PDF with
-veraPDF against PDF/UA-2. The variants are defined at the top of
+`dissertation,proposal`), fails on any warning in the final build logs, and
+validates every PDF with veraPDF against PDF/UA-2. The variants are defined at the top of
 `check.lua`. Add one there when you add a class option.
 
 - `--no-verapdf` skips veraPDF.
@@ -158,6 +158,27 @@ veraPDF against PDF/UA-2. The variants are defined at the top of
   Its contents are the `student_files` list in `check.lua`.
 - `VERAPDF` overrides the veraPDF command, for example
   `VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4"`.
+
+### Zero Warnings
+
+The check holds the build at zero warnings: any line in a final log with
+`Warning`, an overfull or underfull box, or a missing character fails it,
+and so does any chktex warning. When a change trips it, fix the cause.
+Suppress a warning only when it is wrong, and say why next to it:
+
+- chktex settings are in `.chktexrc`. It tells chktex that `code` is a
+  verbatim environment and lists commands that stand alone on a line.
+- `bsu-cs.cls` turns off three chktex warnings for the whole file (1, 15,
+  and 17) and one on a single line (39), with a comment on each. chktex
+  lints document text and misreads macro code.
+- The approval page sets `\hbadness` to 10000. Its text is the student's
+  name, title, and committee, and the title paragraph is justified with no
+  hyphenation as in Word, so loose lines there depend on what students type
+  and are not a class bug.
+
+LaTeX Workshop runs chktex while you type if you turn on
+`latex-workshop.linting.chktex.enabled`, and it reads the same
+`.chktexrc`.
 
 Install veraPDF with `brew install verapdf` on a Mac, or
 `scripts/install/<platform> --verapdf` elsewhere. `make check` and the
@@ -178,6 +199,9 @@ UTC, and by hand. It installs TeX Live on Linux, macOS, and Windows with
 
 The Monday run catches TeX Live updates that break the class even when
 nobody has pushed.
+
+Dependabot (`.github/dependabot.yml`) opens a pull request each month
+when an action used in the workflows has a new release.
 
 ### tl-packages.txt
 
@@ -245,7 +269,9 @@ skipping anything installed, and builds the sample once. `--verapdf`
 - **Code listings:** no syntax highlighting, since listings and minted
   break tagging. The `code` environment uses tagged verbatim instead.
 - **biblatex:** only partly compatible with tagging, so the samples use
-  BibTeX.
+  BibTeX. As of TeX Live 2026, biblatex builds a PDF that passes PDF/UA-2
+  but warns `Patching footnotes failed`, because the tagging code replaces
+  the footnote commands it patches. Switch when that warning goes away.
 - **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
   Windows script use TeX Live.
 - **Windows CI:** builds and checks logs but does not run veraPDF.

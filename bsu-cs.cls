@@ -9,6 +9,16 @@
 %   thesis (default), dissertation, project  type of document
 %   proposal                                  build a proposal instead
 %   twoside (default), oneside                mirrored or fixed margins
+% Any other option is an error, so a typo does not go unnoticed.
+
+% chktex lints document text, so some of its warnings do not fit class code:
+% 1 (command terminated with space) fires on every \ifcase list and length
+% setting below, and 15 (unmatched begin) and 17 (brace count) are thrown
+% off by the code environment, which opens a figure and verbatim that its
+% catcode-changed helper closes.
+% chktex-file 1
+% chktex-file 15
+% chktex-file 17
 
 \NeedsTeXFormat{LaTeX2e}[2025/06/01]
 \ProvidesClass{bsu-cs}[2026/12/03 v3.0 Boise State thesis and dissertation class]
@@ -19,16 +29,21 @@
 %% Options -------------------------------------------------------------------
 
 \newcommand\bsu@doctype{thesis}
-\DeclareOption{thesis}{\renewcommand\bsu@doctype{thesis}}
-\DeclareOption{dissertation}{\renewcommand\bsu@doctype{dissertation}}
-\DeclareOption{project}{\renewcommand\bsu@doctype{project report}}
 \newif\ifbsu@proposal
-\DeclareOption{proposal}{\bsu@proposaltrue}
 \newcommand\bsu@sides{twoside}
-\DeclareOption{twoside}{\renewcommand\bsu@sides{twoside}}
-\DeclareOption{oneside}{\renewcommand\bsu@sides{oneside}}
-\DeclareOption*{\ClassWarning{bsu-cs}{Unknown option `\CurrentOption' ignored}}
-\ProcessOptions\relax
+\DeclareKeys{
+  thesis.code = \renewcommand\bsu@doctype{thesis},
+  dissertation.code = \renewcommand\bsu@doctype{dissertation},
+  project.code = \renewcommand\bsu@doctype{project report},
+  proposal.code = \bsu@proposaltrue,
+  twoside.code = \renewcommand\bsu@sides{twoside},
+  oneside.code = \renewcommand\bsu@sides{oneside},
+  unknown.code =
+    \ClassError{bsu-cs}{Unknown option `\CurrentOption'}
+      {The options are thesis, dissertation, project, proposal, twoside,
+       and oneside.},
+}
+\ProcessKeyOptions
 
 \LoadClass[12pt,letterpaper,\bsu@sides,openany]{book}
 
@@ -84,8 +99,13 @@
 \RequirePackage{fancyhdr}
 \renewcommand\headrulewidth{0pt}
 \renewcommand\footrulewidth{0pt}
+% Main matter page numbers go in the outer top corner: right on odd pages
+% and left on even pages when two sided, and always right when one sided.
+\newcommand\bsu@mainhead{%
+  \fancyhf{}%
+  \if@twoside\fancyhead[RO,LE]{\thepage}\else\fancyhead[R]{\thepage}\fi}
 \fancypagestyle{bsufront}{\fancyhf{}\fancyfoot[C]{\thepage}}
-\fancypagestyle{bsumain}{\fancyhf{}\fancyhead[RO,LE]{\thepage}}
+\fancypagestyle{bsumain}{\bsu@mainhead}
 
 \renewcommand\frontmatter{%
   \cleardoublepage
@@ -98,7 +118,7 @@
   \@mainmattertrue
   \pagenumbering{arabic}%
   \pagestyle{bsumain}%
-  \fancypagestyle{plain}{\fancyhf{}\fancyhead[RO,LE]{\thepage}}}
+  \fancypagestyle{plain}{\bsu@mainhead}}
 \renewcommand\backmatter{\clearpage}
 
 % Pages left blank to start the main text on a right-hand page get no number.
@@ -112,20 +132,20 @@
 
 \newcommand\bsu@title{}
 \newcommand\bsu@author{}
-\renewcommand\title[1]{\renewcommand\bsu@title{#1}}
-\renewcommand\author[1]{\renewcommand\bsu@author{#1}}
+\RenewDocumentCommand\title{m}{\renewcommand\bsu@title{#1}}
+\RenewDocumentCommand\author{m}{\renewcommand\bsu@author{#1}}
 \newcommand\bsu@degree{Master of Science}
-\newcommand\degree[1]{\renewcommand\bsu@degree{#1}}
+\NewDocumentCommand\degree{m}{\renewcommand\bsu@degree{#1}}
 \newcommand\bsu@major{Computer Science}
-\newcommand\major[1]{\renewcommand\bsu@major{#1}}
+\NewDocumentCommand\major{m}{\renewcommand\bsu@major{#1}}
 \newcommand\bsu@gradmonth{May}
-\newcommand\graduationMonth[1]{\renewcommand\bsu@gradmonth{#1}}
+\NewDocumentCommand\graduationMonth{m}{\renewcommand\bsu@gradmonth{#1}}
 \newcommand\bsu@gradyear{\the\year}
-\newcommand\graduationYear[1]{\renewcommand\bsu@gradyear{#1}}
+\NewDocumentCommand\graduationYear{m}{\renewcommand\bsu@gradyear{#1}}
 \newcommand\bsu@defensedate{}
-\newcommand\defenseDate[1]{\renewcommand\bsu@defensedate{#1}}
+\NewDocumentCommand\defenseDate{m}{\renewcommand\bsu@defensedate{#1}}
 \newcommand\bsu@department{Computer Science}
-\newcommand\department[1]{\renewcommand\bsu@department{#1}}
+\NewDocumentCommand\department{m}{\renewcommand\bsu@department{#1}}
 
 % Committee: \advisor{Name, Ph.D.} then one \committeeMember{Name, Ph.D.}
 % per member, in order. Optional arguments change the role.
@@ -149,8 +169,9 @@
 \AtBeginDocument{%
   \hypersetup{pdftitle={\bsu@title}, pdfauthor={\bsu@author}}}
 
-\newcommand\bsu@Doctypecap{\expandafter\bsu@capfirst\bsu@doctype\@nil}
-\def\bsu@capfirst#1#2\@nil{\MakeUppercase{#1}#2}
+\ExplSyntaxOn
+\cs_new:Npn \bsu@Doctypecap { \text_titlecase_first:n { \bsu@doctype } }
+\ExplSyntaxOff
 \newcommand\bsu@Doctype{%
   \ifbsu@proposal \bsu@doctype\space proposal\else \bsu@doctype\fi}
 
@@ -220,6 +241,11 @@
   \thispagestyle{empty}%
   \begin{singlespace}
     \setlength\parskip{12pt}%
+    % Room to stretch, so long names do not stick out into the margin. The
+    % text here comes from the student's name, title, and committee, so a
+    % loose line depends on them; do not report loose lines on this page.
+    \setlength\emergencystretch{3em}%
+    \hbadness\@M
     {\centering
       {\fontsize{14}{17}\selectfont
         BOISE STATE UNIVERSITY GRADUATE COLLEGE\par}\vspace{12pt}
@@ -229,7 +255,6 @@
       \bsu@author\par\vspace{12pt}}
     % Justified with no hyphenation, as in the Word template.
     {\setlength\leftskip{2in}\hyphenpenalty\@M\exhyphenpenalty\@M
-      \emergencystretch=3em
       \noindent\hspace*{-2in}%
       \makebox[2in][l]{\bsu@Doctypecap\ Title:}%
       \bsu@title\par}
@@ -332,7 +357,7 @@
 \seq_new:N \l__bsu_words_seq
 \cs_new_protected:Npn \bsu@underline #1
   {
-    \seq_set_split:Nnn \l__bsu_words_seq { ~ } {#1}
+    \seq_set_split:Nnn \l__bsu_words_seq { ~ } {#1} % chktex 39 (expl3 spacing)
     \seq_set_map:NNn \l__bsu_words_seq \l__bsu_words_seq
       { \exp_not:n { \bsu@ulword {##1} } }
     \seq_use:Nn \l__bsu_words_seq
@@ -490,14 +515,14 @@
 
 % Single spacing inside tables, and in table floats so the caption sits
 % right above the table.
-\AtBeginEnvironment{tabular}{\singlespacing}
-\AtBeginEnvironment{table}{\singlespacing}
+\AddToHook{env/tabular/begin}{\singlespacing}
+\AddToHook{env/table/begin}{\singlespacing}
 
 % Code: the kernel's verbatim environment is fully tagged (each line becomes a
 % code line), unlike listings or minted. Set it single spaced in smaller type.
 \newcommand\bsu@codestyle{%
   \singlespacing\small\setlength\topsep{0pt}\setlength\partopsep{0pt}}
-\AtBeginEnvironment{verbatim}{\bsu@codestyle}
+\AddToHook{env/verbatim/begin}{\bsu@codestyle}
 
 % \begin{code}[placement]{Caption} ... \end{code}
 % A figure holding verbatim code, with the caption below it. Put a \label in
@@ -507,9 +532,9 @@
 \begingroup
   \catcode`|=0 \catcode`[=1 \catcode`]=2
   \catcode`\{=12 \catcode`\}=12 \catcode`\\=12
-  |gdef|bsu@xcode#1\end{code}[#1|end[verbatim]|bsu@endcode|end[code]]
+  |gdef|bsu@xcode#1\end{code}[#1|end[verbatim]|bsu@endcode|end[code]] % chktex 10
 |endgroup
-\newcommand\bsu@endcode{\caption{\bsu@codecaption}\end{figure}}
+\newcommand\bsu@endcode{\caption{\bsu@codecaption}\end{figure}} % chktex 10
 \NewDocumentEnvironment{code}{O{htbp} m}
   {\begin{figure}[#1]%
    \def\bsu@codecaption{#2}%

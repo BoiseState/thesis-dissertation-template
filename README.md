@@ -49,6 +49,7 @@ on that platform:
 
 Add `oneside` for a 1.5 inch left margin on every page instead of mirrored
 margins.
+Any other option stops the build with an error, so a typo is caught.
 
 ## Keeping It Accessible
 
@@ -79,9 +80,9 @@ More reading:
 texlua scripts/check.lua
 ```
 
-This builds both templates plus variants with other class options, fails on
-undefined references or tagging warnings in the logs, and validates every
-PDF against PDF/UA-2 with [veraPDF](https://verapdf.org). It runs on
+This lints the LaTeX sources with chktex, builds both templates plus
+variants with other class options, fails on any warning in the build logs
+(including overfull and underfull boxes), and validates every PDF against PDF/UA-2 with [veraPDF](https://verapdf.org). It runs on
 Windows, macOS, and Linux, since `texlua` comes with TeX Live. `make check`
 runs the same thing. Install veraPDF first (`brew install verapdf` on a Mac),
 or add `--no-verapdf` to skip it.

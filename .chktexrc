@@ -1,0 +1,13 @@
+# chktex settings for this repository. scripts/check.lua passes this file
+# with -l, and editors that run chktex (LaTeX Workshop) pick it up too.
+
+# The class's code environment is verbatim, like verbatim itself.
+VerbEnvir { verbatim comment code }
+
+# Commands that take no arguments and stand alone on their line, so a space
+# after them is fine.
+Silent {
+  \mainmatter \frontmatter \backmatter \appendix \maketitle
+  \tableofcontents \listoffigures \listoftables \centering \raggedright
+  \noindent \par \clearpage \newpage \hline \toprule \midrule \bottomrule
+}

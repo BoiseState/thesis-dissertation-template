@@ -3,9 +3,12 @@
 -- Run with texlua, which comes with every TeX Live install, so this works
 -- the same on Windows, macOS, and Linux:
 --
---   texlua scripts/check.lua              build, check logs, run veraPDF
+--   texlua scripts/check.lua              lint, build, check logs, run veraPDF
 --   texlua scripts/check.lua --no-verapdf skip veraPDF
 --   texlua scripts/check.lua --package    also build the student ZIP
+--
+-- It lints the LaTeX sources with chktex (settings in .chktexrc) and fails
+-- on any warning in the build logs, so the build stays at zero warnings.
 --
 -- Besides the two templates, it builds variants with other class options
 -- (in build/) so a change that breaks only one option is caught.
@@ -71,15 +74,21 @@ local student_files = {
   "scripts/install/windows.ps1",
 }
 
--- Log lines that mean the PDF is wrong or less accessible even though it
--- was produced.
+-- LaTeX sources to lint.
+local sources = {
+  "bsu-cs.cls",
+  "bsu-thesis-dissertation-template.tex",
+  "bsu-proposal.tex",
+  "figures/points-by-team.tex",
+}
+
+-- Log lines that fail the check. latexmk keeps the log of the last pass, so
+-- warnings that only mean "rerun" are gone by then and anything left is real.
 local log_problems = {
-  "LaTeX Warning: Reference .* undefined",
-  "LaTeX Warning: Citation .* undefined",
-  "There were undefined references",
+  "Warning",
+  "Overfull \\[hv]box",
+  "Underfull \\[hv]box",
   "Missing character",
-  "Package tagpdf Warning",
-  "Package tag Warning",
 }
 
 local function native(path)
@@ -130,6 +139,21 @@ local function check_log(log)
     end
   end
   return ok
+end
+
+local function lint()
+  local cmd = "chktex -l .chktexrc -q -v0 -f \"%f:%l: warning %n: %m!n\" "
+    .. table.concat(sources, " ") .. " 2>&1"
+  print("> " .. cmd)
+  local pipe = assert(io.popen(cmd))
+  local out = pipe:read("a")
+  pipe:close()
+  if out:find("%S") then
+    io.write(out)
+    print("chktex found warnings")
+    return false
+  end
+  return true
 end
 
 local function verapdf(pdf)
@@ -183,7 +207,7 @@ for _, a in ipairs(arg) do
 end
 
 lfs.mkdir("build")
-local ok = true
+local ok = lint()
 local pdfs = {}
 
 for _, t in ipairs(templates) do
