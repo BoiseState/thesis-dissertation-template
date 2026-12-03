@@ -6,6 +6,12 @@
 --   texlua scripts/check.lua              lint, build, check logs, run veraPDF
 --   texlua scripts/check.lua --no-verapdf skip veraPDF
 --   texlua scripts/check.lua --package    also build the student ZIP
+--   texlua scripts/check.lua --reports    also save veraPDF reports
+--
+-- --reports writes two HTML reports per PDF to build/verapdf: NAME-summary
+-- (pass or fail, counts, and any failed rules) and NAME-verbose (every rule
+-- in the profile, passed or failed). In GitHub Actions the check also adds a table of the
+-- veraPDF results to the run's summary page.
 --
 -- It lints the LaTeX sources with chktex (settings in .chktexrc) and fails
 -- on any warning in the build logs, so the build stays at zero warnings.
@@ -157,21 +163,68 @@ local function lint()
   return true
 end
 
-local function verapdf(pdf)
-  local cmd = (os.getenv("VERAPDF") or "verapdf")
-    .. " --flavour ua2 --format text --verbose " .. pdf .. " 2>&1"
+local verapdf_cmd = (os.getenv("VERAPDF") or "verapdf") .. " --flavour ua2 "
+local reports_dir = "build/verapdf"
+
+local function capture(cmd)
   local pipe = assert(io.popen(cmd))
   local out = pipe:read("a")
   pipe:close()
-  -- veraPDF prints "PASS <file> ua2" or "FAIL <file> ua2" and the rules
-  -- that failed.
-  if out:find("^PASS ") or out:find("\nPASS ") then
-    print("PDF/UA-2 pass: " .. pdf)
-    return true
+  return out
+end
+
+-- Validates one PDF against PDF/UA-2 and returns a result table with the
+-- rule and check counts from veraPDF's JSON report.
+local function verapdf(pdf, reports)
+  local json = capture(verapdf_cmd .. "--format json " .. pdf)
+  local function count(key)
+    return tonumber(json:match('"' .. key .. '"%s*:%s*(%d+)')) or 0
   end
-  print(out)
-  print("PDF/UA-2 fail: " .. pdf)
-  return false
+  local result = {
+    pdf = pdf,
+    ok = json:find('"compliant"%s*:%s*true') ~= nil,
+    passed_rules = count("passedRules"),
+    failed_rules = count("failedRules"),
+    passed_checks = count("passedChecks"),
+    failed_checks = count("failedChecks"),
+  }
+  if reports then
+    local name = pdf:gsub("^build/", ""):gsub("%.pdf$", "")
+    local out = native(reports_dir .. "/" .. name)
+    run(verapdf_cmd .. "--format html " .. pdf .. " > " .. out .. "-summary.html")
+    run(verapdf_cmd .. "--format html --success " .. pdf .. " > " .. out
+      .. "-verbose.html")
+  end
+  if result.ok then
+    print("PDF/UA-2 pass: " .. pdf)
+  else
+    -- Show the failed rules in the log.
+    print(capture(verapdf_cmd .. "--format text --verbose " .. pdf .. " 2>&1"))
+    print("PDF/UA-2 fail: " .. pdf)
+  end
+  return result
+end
+
+-- In GitHub Actions, add a table of veraPDF results to the run's summary.
+local function step_summary(results)
+  local path = os.getenv("GITHUB_STEP_SUMMARY")
+  if not path or #results == 0 then
+    return
+  end
+  local lines = {
+    "## PDF/UA-2 Accessibility (veraPDF)",
+    "",
+    "| PDF | Result | Rules passed | Rules failed | Checks passed | Checks failed |",
+    "|---|---|---:|---:|---:|---:|",
+  }
+  for _, r in ipairs(results) do
+    lines[#lines + 1] = string.format("| `%s` | %s | %d | %d | %d | %d |",
+      r.pdf, r.ok and "Pass" or "**Fail**", r.passed_rules, r.failed_rules,
+      r.passed_checks, r.failed_checks)
+  end
+  local f = assert(io.open(path, "a"))
+  f:write(table.concat(lines, "\n") .. "\n\n")
+  f:close()
 end
 
 local function package(pdfs)
@@ -195,12 +248,14 @@ local function package(pdfs)
   return run("cd build && zip -q -r " .. name .. ".zip " .. name)
 end
 
-local use_verapdf, make_package = true, false
+local use_verapdf, make_package, make_reports = true, false, false
 for _, a in ipairs(arg) do
   if a == "--no-verapdf" then
     use_verapdf = false
   elseif a == "--package" then
     make_package = true
+  elseif a == "--reports" then
+    make_reports = true
   else
     io.stderr:write("unknown option " .. a .. "\n")
     os.exit(2)
@@ -244,9 +299,16 @@ for _, v in ipairs(variants) do
 end
 
 if use_verapdf then
-  for _, pdf in ipairs(pdfs) do
-    ok = verapdf(pdf) and ok
+  if make_reports then
+    lfs.mkdir(reports_dir)
   end
+  local results = {}
+  for _, pdf in ipairs(pdfs) do
+    local r = verapdf(pdf, make_reports)
+    results[#results + 1] = r
+    ok = r.ok and ok
+  end
+  step_summary(results)
 end
 
 if make_package then

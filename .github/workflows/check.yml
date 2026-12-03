@@ -30,7 +30,7 @@ jobs:
         if: runner.os == 'Linux'
         env:
           VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
-        run: texlua scripts/check.lua --package
+        run: texlua scripts/check.lua --package --reports
       - name: Check (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -45,3 +45,19 @@ jobs:
         with:
           name: bsu-thesis-template
           path: build/bsu-thesis-template.zip
+
+      # The veraPDF summary and verbose reports, kept even when the check
+      # fails, since that is when they matter. The run's summary page links
+      # them under the results table.
+      - uses: actions/upload-artifact@v7
+        id: reports
+        if: always() && runner.os == 'Linux'
+        with:
+          name: verapdf-reports
+          path: build/verapdf/
+          if-no-files-found: ignore
+      - name: Link the reports
+        if: always() && steps.reports.outputs.artifact-url != ''
+        run: >
+          echo "[Download the veraPDF reports](${{ steps.reports.outputs.artifact-url }})
+          (summary and verbose HTML for each PDF)" >> "$GITHUB_STEP_SUMMARY"

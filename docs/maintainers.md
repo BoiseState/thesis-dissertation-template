@@ -38,14 +38,17 @@ Do these once in the upstream repository.
    update the example in the README.
 7. **Cut the first release.** See [Releasing](#releasing). Until there is a
    release, the setup guides tell students to use **Code > Download ZIP**.
-8. **Update the contacts.** The README's Contributors section names the
+8. **Check the badges.** The README badges point at the BoiseState
+   repository's workflows, so they show "no status" until each workflow
+   runs there once.
+9. **Update the contacts.** The README's Contributors section names the
    primary maintainer, and the setup guides and the sample's Getting Help
    section point students there. Keep that name and email current.
-9. **Tell the Graduate College.** Their formatting page links to this
+10. **Tell the Graduate College.** Their formatting page links to this
    repository. Students now need LuaLaTeX and TeX Live 2025 or later, and
    Overleaf users must change the compiler, so their instructions may need
    a note.
-10. **Turn on the pre-push hook in your clone** (every maintainer, once per
+11. **Turn on the pre-push hook in your clone** (every maintainer, once per
     clone):
 
     ```
@@ -155,6 +158,11 @@ validates every PDF with veraPDF against PDF/UA-2. The variants are defined at t
 `check.lua`. Add one there when you add a class option.
 
 - `--no-verapdf` skips veraPDF.
+- `--reports` saves two veraPDF HTML reports per PDF in `build/verapdf`:
+  `NAME-summary.html` (result, counts, and failed rules) and
+  `NAME-verbose.html` (every rule in the profile, passed or failed). In
+  GitHub Actions the check also adds a results table to the run's summary
+  page.
 - `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP.
   Its contents are the `student_files` list in `check.lua`.
 - `VERAPDF` overrides the veraPDF command, for example
@@ -193,8 +201,9 @@ Runs on every push to master, every pull request, every Monday at 09:00
 UTC, and by hand. It installs TeX Live on Linux, macOS, and Windows with
 `setup-texlive-action` and runs `check.lua`:
 
-- Linux runs veraPDF from the `verapdf/cli` Docker image and uploads the
-  student ZIP as a workflow download.
+- Linux runs veraPDF from the `verapdf/cli` Docker image, uploads the
+  student ZIP, and uploads the veraPDF reports (even when the check fails).
+  The run's summary page shows the results table and links the reports.
 - macOS installs veraPDF with Homebrew.
 - Windows has no veraPDF, so it builds and checks the logs only.
 
@@ -229,7 +238,8 @@ changes, or by hand. Each job downloads all of TeX Live, so expect 30 to
 ### release.yml
 
 Runs when a matching tag is pushed. It runs the full check and publishes a
-GitHub Release with the student ZIP and both sample PDFs.
+GitHub Release with the student ZIP, both sample PDFs, and
+`verapdf-reports.zip`.
 
 ## Releasing
 

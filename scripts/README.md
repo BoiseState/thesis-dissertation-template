@@ -14,6 +14,9 @@ since `texlua` comes with TeX Live.
 texlua scripts/check.lua
 ```
 
+Add `--reports` to save a summary and a verbose veraPDF report (HTML) for
+each PDF in `build/verapdf`.
+
 - `--no-verapdf` skips veraPDF.
 - `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP
   that releases publish.

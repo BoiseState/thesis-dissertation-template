@@ -1,5 +1,9 @@
 # Boise State Thesis and Dissertation Template
 
+[![check](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/check.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/check.yml)
+[![install-scripts](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/install-scripts.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/install-scripts.yml)
+[![release](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/release.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/release.yml)
+
 LaTeX class and templates for a Boise State thesis, dissertation, project
 report, or proposal. The class follows the Graduate College's Word template
 (`docs/Boise State Dissertation and Thesis Template.dotm`) and builds a
@@ -96,14 +100,22 @@ git config core.hooksPath .githooks
 ```
 
 CI runs the check on Linux, macOS, and Windows for every push and pull
-request, and every Monday to catch TeX Live updates. Windows runners have
-no veraPDF, so Windows only builds and checks the logs.
+request, and every Monday to catch TeX Live updates. Linux and macOS
+validate every PDF with veraPDF. Windows runners have no veraPDF, so
+Windows only builds and checks the logs.
+
+Each check run's summary page shows a table of the veraPDF results and
+links a download of two HTML reports per PDF: a summary (pass or fail,
+counts, and any failed rules) and a verbose report (every rule, passed or
+failed). Run `texlua scripts/check.lua --reports` to write the same reports
+to `build/verapdf`.
 
 ## Releases
 
 Pushing a tag like `v3.0.0` publishes a GitHub Release with
 `bsu-thesis-template.zip` (just the files a student needs, the setup guides,
-and the sample PDFs). Every CI run also keeps that ZIP as a download.
+and the sample PDFs) and `verapdf-reports.zip` (the accessibility reports
+for that release). Every CI run also keeps that ZIP as a download.
 
 ## Maintaining
 

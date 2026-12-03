@@ -1,7 +1,8 @@
 name: release
 
 # Pushing a tag such as v3.0.0 builds and checks everything, then publishes
-# a GitHub Release with the student ZIP and the sample PDFs.
+# a GitHub Release with the student ZIP, the sample PDFs, and the veraPDF
+# accessibility reports.
 on:
   push:
     tags: ["v*"]
@@ -20,7 +21,9 @@ jobs:
       - name: Build and check
         env:
           VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
-        run: texlua scripts/check.lua --package
+        run: |
+          texlua scripts/check.lua --package --reports
+          cd build && zip -q -r verapdf-reports.zip verapdf
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -29,4 +32,5 @@ jobs:
           build/bsu-thesis-template.zip
           bsu-thesis-dissertation-template.pdf
           bsu-proposal.pdf
+          build/verapdf-reports.zip
           --title "$GITHUB_REF_NAME" --generate-notes
