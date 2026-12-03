@@ -103,6 +103,12 @@ Pushing a tag like `v3.0.0` publishes a GitHub Release with
 `bsu-thesis-template.zip` (just the files a student needs, the setup guides,
 and the sample PDFs). Every CI run also keeps that ZIP as a download.
 
+## Maintaining
+
+The [maintainer guide](docs/maintainers.md) explains how the class works,
+the checks and CI, how to release, and the one-time setup the upstream
+repository needs after the merge.
+
 ## Links
 
 - Graduate College [formatting
