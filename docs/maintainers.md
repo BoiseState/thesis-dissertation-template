@@ -211,6 +211,13 @@ UTC, and by hand. It installs TeX Live on Linux, macOS, and Windows with
   The run's summary page shows the results table and links the reports.
 - macOS installs veraPDF with Homebrew.
 - Windows has no veraPDF, so it builds and checks the logs only.
+- A fourth job, **check (TeX Live 2025)**, runs the full check on Linux
+  with TeX Live 2025, the oldest version the class and setup scripts
+  accept. Two packages had other names then (`pdfmanagement-testphase`,
+  and `l3backend` before it moved into `l3kernel`), so the job rewrites the
+  package list. If it fails after a class change, either fix the class or
+  raise the minimum in `\NeedsTeXFormat`, `common.sh`, `windows.ps1`, and
+  the docs together.
 
 The Monday run catches TeX Live updates that break the class even when
 nobody has pushed. GitHub turns off scheduled runs after 60 days with no
@@ -281,6 +288,10 @@ skipping anything installed, and builds the sample once. `--verapdf`
 
 - On Ubuntu and Fedora, the scripts use the distribution's TeX Live when it
   is 2025 or later and otherwise install TeX Live from tug.org.
+- veraPDF is pinned to the same version everywhere: the `verapdf/cli`
+  Docker tag in `check.yml`, `release.yml`, and the docs, and
+  `VERAPDF_VERSION` in `common.sh` and `$VeraPdfVersion` in `windows.ps1`.
+  Change them together. Homebrew on macOS installs its current version.
 - veraPDF on Linux and Windows is installed with its IzPack installer and
   an auto-install file. The pack names in that file must match veraPDF's
   own

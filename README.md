@@ -114,8 +114,9 @@ git config core.hooksPath .githooks
 ```
 
 CI runs the check on Linux, macOS, and Windows for every push and pull
-request, and every Monday to catch TeX Live updates. Linux and macOS
-validate every PDF with veraPDF. Windows runners have no veraPDF, so
+request, and every Monday to catch TeX Live updates, plus once on TeX Live
+2025, the oldest version supported. Linux and macOS validate every PDF with
+veraPDF. Windows runners have no veraPDF, so
 Windows only builds and checks the logs.
 
 Each check run's summary page shows a table of the veraPDF results and

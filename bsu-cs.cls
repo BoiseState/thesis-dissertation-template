@@ -208,7 +208,10 @@
   \thispagestyle{empty}%
   {\centering
     \vspace*{65pt}% capitals of the title start 2.25 in from the top
+    % Tag the title as the document's Title so screen readers announce it.
+    \tagstructbegin{tag=Title}%
     \MakeUppercase{\bsu@title}\par
+    \tagstructend
     by\par
     \bsu@author\par
     \vspace{1.95in}%

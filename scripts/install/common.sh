@@ -4,6 +4,8 @@ set -euo pipefail
 
 # The class needs TeX Live 2025 or later to build a tagged PDF.
 MIN_TL_YEAR=2025
+# The veraPDF version CI uses (the verapdf/cli Docker tag in the workflows).
+VERAPDF_VERSION=1.30.4
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
@@ -96,7 +98,7 @@ install_verapdf_izpack() {
   local work dest="$HOME/verapdf"
   work="$(mktemp -d)"
   curl -fsSL -o "$work/verapdf.zip" \
-    https://software.verapdf.org/releases/verapdf-installer.zip
+    "https://software.verapdf.org/releases/${VERAPDF_VERSION%.*}/verapdf-greenfield-$VERAPDF_VERSION-installer.zip"
   (cd "$work" && unzip -q verapdf.zip)
   cat > "$work/auto-install.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>

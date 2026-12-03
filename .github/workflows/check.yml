@@ -71,3 +71,25 @@ jobs:
         run: >
           echo "[Download the veraPDF reports](${{ steps.reports.outputs.artifact-url }})
           (summary and verbose HTML for each PDF)" >> "$GITHUB_STEP_SUMMARY"
+
+  # The oldest TeX Live the class supports (\NeedsTeXFormat and the setup
+  # scripts both say 2025). Two packages had older names then.
+  oldest:
+    name: check (TeX Live 2025)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package list for TeX Live 2025
+        run: >
+          sed -e 's/^pdfmanagement$/pdfmanagement-testphase/'
+          -e 's/^l3kernel$/l3kernel\nl3backend/'
+          .github/tl-packages.txt > "$RUNNER_TEMP/tl-packages-2025.txt"
+      - uses: TeX-Live/setup-texlive-action@v4
+        with:
+          version: 2025
+          package-file: ${{ runner.temp }}/tl-packages-2025.txt
+      - name: Check
+        env:
+          VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
+        run: texlua scripts/check.lua

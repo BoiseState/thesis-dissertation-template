@@ -20,6 +20,8 @@ $ProgressPreference = 'SilentlyContinue'
 
 # The class needs TeX Live 2025 or later to build a tagged PDF.
 $MinYear = 2025
+# The veraPDF version CI uses (the verapdf/cli Docker tag in the workflows).
+$VeraPdfVersion = '1.30.4'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 function Say([string]$Message) {
@@ -83,7 +85,8 @@ function Install-VeraPDF {
   Say "Installing veraPDF into $dest"
   $work = Join-Path $env:TEMP "verapdf-$(Get-Random)"
   New-Item -ItemType Directory -Path $work | Out-Null
-  Invoke-WebRequest -Uri 'https://software.verapdf.org/releases/verapdf-installer.zip' `
+  $series = $VeraPdfVersion -replace '\.\d+$', ''
+  Invoke-WebRequest -Uri "https://software.verapdf.org/releases/$series/verapdf-greenfield-$VeraPdfVersion-installer.zip" `
     -OutFile "$work\verapdf.zip"
   Expand-Archive -Path "$work\verapdf.zip" -DestinationPath $work
   $xml = @"
