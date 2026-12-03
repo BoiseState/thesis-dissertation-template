@@ -21,7 +21,7 @@ each PDF in `build/verapdf`.
 - `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP
   that releases publish.
 - Set `VERAPDF` to use a veraPDF that is not on your PATH, such as
-  `VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4"`.
+  `VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4"`.
 
 The variants and the ZIP go in `build/`. `make check`, the pre-push hook,
 and CI all run this script.

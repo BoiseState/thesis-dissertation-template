@@ -37,13 +37,17 @@ local function capture(cmd)
   return (out:gsub("%s+$", ""))
 end
 
-local function run(cmd)
+-- Runs a command. If it fails, runs on_fail (if given) and stops.
+local function run(cmd, on_fail)
   print("> " .. cmd)
   if dry_run then
     return
   end
   local ok = os.execute(cmd)
   if not (ok == true or ok == 0) then
+    if on_fail then
+      on_fail()
+    end
     fail("command failed: " .. cmd)
   end
 end
@@ -109,14 +113,27 @@ if not dry_run then
 end
 
 -- 3. Check everything before anything leaves this computer.
-run("texlua scripts/check.lua")
+-- If it fails, put the class back so the next try starts clean.
+run("texlua scripts/check.lua", function()
+  os.execute("git checkout -- bsu-cs.cls")
+  print("The check failed, so bsu-cs.cls was restored. Fix the problem and run again.")
+end)
 
 -- 4. Commit, tag, and push. The check just passed, so skip the pre-push
 -- hook rather than run it twice.
 run("git commit -q -m \"Release " .. tag .. "\" bsu-cs.cls")
 run("git tag -a " .. tag .. " -m \"Release " .. tag .. "\"")
-run("git push --no-verify origin " .. default)
-run("git push --no-verify origin " .. tag)
+-- If a push fails, the commit and tag exist only here. Pull or fix the
+-- problem, then push both by hand, or undo them to start over.
+local function push_failed()
+  print("The push failed. The release commit and tag exist only on this")
+  print("computer. Either fix the problem and run:")
+  print("  git push origin " .. default .. " && git push origin " .. tag)
+  print("or undo them and start over:")
+  print("  git tag -d " .. tag .. " && git reset --hard origin/" .. default)
+end
+run("git push --no-verify origin " .. default, push_failed)
+run("git push --no-verify origin " .. tag, push_failed)
 
 if dry_run then
   print("Dry run: nothing was changed, committed, or pushed.")

@@ -35,9 +35,9 @@ Edit the `.tex` file you set as the main document. Keep `bsu-cs.cls`,
 the **Upload** button in the file list, and put your citations in
 `references.bib`.
 
-You can delete the other template file and the `docs` folder. If you used
-**Code > Download ZIP**, you can also delete the `scripts` and `.github`
-folders and the `Makefile`. Overleaf does not use them.
+You can delete the other template file, the `docs` and `scripts` folders,
+the `Makefile`, and `.chktexrc`, plus the `.github` folder if you used
+**Code > Download ZIP**. Overleaf does not use them.
 
 If you see `Missing \DocumentMetadata`, the first line of your `.tex` file
 was removed. Put it back, it is what makes the PDF accessible. If you see

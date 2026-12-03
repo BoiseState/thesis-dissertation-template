@@ -58,12 +58,18 @@ function Install-TexLive {
   Update-SessionPath
 }
 
-function Install-WithWinget([string]$Id) {
+# Installs a package with winget, then checks that its command works.
+# PowerShell does not stop on a failed external program, so check here.
+function Install-WithWinget([string]$Id, [string]$Command) {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     throw "winget is missing; install App Installer from the Microsoft Store, then run this script again"
   }
   winget install --id $Id --exact --silent --accept-package-agreements --accept-source-agreements
+  $code = $LASTEXITCODE
   Update-SessionPath
+  if (-not (Get-Command $Command -ErrorAction SilentlyContinue)) {
+    throw "winget could not install $Id (exit code $code)"
+  }
 }
 
 # Install the veraPDF GUI and command line into %LOCALAPPDATA%\verapdf with
@@ -71,7 +77,7 @@ function Install-WithWinget([string]$Id) {
 function Install-VeraPDF {
   if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
     Say 'Installing Java for veraPDF'
-    Install-WithWinget 'EclipseAdoptium.Temurin.21.JRE'
+    Install-WithWinget 'EclipseAdoptium.Temurin.21.JRE' 'java'
   }
   $dest = Join-Path $env:LOCALAPPDATA 'verapdf'
   Say "Installing veraPDF into $dest"
@@ -121,10 +127,11 @@ if (-not $NoEditor) {
     Say 'VS Code is already installed'
   } else {
     Say 'Installing VS Code'
-    Install-WithWinget 'Microsoft.VisualStudioCode'
+    Install-WithWinget 'Microsoft.VisualStudioCode' 'code'
   }
   Say 'Installing the LaTeX Workshop extension for VS Code'
   & code --install-extension James-Yu.latex-workshop --force
+  if ($LASTEXITCODE -ne 0) { throw "VS Code could not install LaTeX Workshop (exit code $LASTEXITCODE)" }
 }
 
 if ($VeraPDF) {

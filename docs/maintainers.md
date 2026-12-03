@@ -168,7 +168,7 @@ validates every PDF with veraPDF against PDF/UA-2. The variants are defined at t
 - `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP.
   Its contents are the `student_files` list in `check.lua`.
 - `VERAPDF` overrides the veraPDF command, for example
-  `VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4"`.
+  `VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4"`.
 
 ### Zero Warnings
 
@@ -210,7 +210,9 @@ UTC, and by hand. It installs TeX Live on Linux, macOS, and Windows with
 - Windows has no veraPDF, so it builds and checks the logs only.
 
 The Monday run catches TeX Live updates that break the class even when
-nobody has pushed.
+nobody has pushed. GitHub turns off scheduled runs after 60 days with no
+activity in the repository; if that happens, turn it back on in the
+Actions tab (**check > Enable workflow**).
 
 Dependabot (`.github/dependabot.yml`) opens a pull request each month
 when an action used in the workflows has a new release.

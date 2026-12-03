@@ -81,18 +81,17 @@ cd /tmp
 curl -LO https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
 tar xzf install-tl-unx.tar.gz
 cd install-tl-2*
-sudo perl ./install-tl --no-interaction
+sudo perl ./install-tl --no-interaction --paper=letter
 ```
 
-Then add it to your `PATH` in `~/.bashrc` or `~/.zshrc` (use `aarch64-linux`
-instead of `x86_64-linux` on ARM), and open a new terminal:
+Then put its programs on your `PATH` and open a new terminal:
 
 ```
-export PATH="/usr/local/texlive/$(date +%Y)/bin/x86_64-linux:$PATH"
+sudo "$(ls -d /usr/local/texlive/20*/bin/*/tlmgr | sort | tail -n 1)" path add
 ```
 
-If the installer made a directory for a different year, use that year in
-place of `$(date +%Y)`. The [TeX Live quick install
+That links them into `/usr/local/bin`, the same way the setup script does.
+The [TeX Live quick install
 guide](https://tug.org/texlive/quickinstall.html) has more detail.
 
 #### Pick an Editor
@@ -132,7 +131,7 @@ If you have Docker, you can skip the install and use the same image CI
 uses:
 
 ```
-VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4" make check
+VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4" make check
 ```
 
 ## Getting Help

@@ -59,6 +59,12 @@ local variants = {
 -- Files a student needs, for the release ZIP.
 local student_files = {
   "README.md",
+  "LICENSE",
+  "Makefile",
+  ".chktexrc",
+  "scripts/README.md",
+  "scripts/check.lua",
+  "docs/maintainers.md",
   "bsu-cs.cls",
   "bsu-thesis-dissertation-template.tex",
   "bsu-proposal.tex",
@@ -227,9 +233,29 @@ local function step_summary(results)
   f:close()
 end
 
+-- Deletes a directory and everything in it.
+local function remove_tree(path)
+  if lfs.attributes(path, "mode") ~= "directory" then
+    return
+  end
+  for entry in lfs.dir(path) do
+    if entry ~= "." and entry ~= ".." then
+      local full = path .. "/" .. entry
+      if lfs.attributes(full, "mode") == "directory" then
+        remove_tree(full)
+      else
+        os.remove(full)
+      end
+    end
+  end
+  lfs.rmdir(path)
+end
+
 local function package(pdfs)
   local name = "bsu-thesis-template"
   local dir = "build/" .. name
+  -- Start empty, so a file dropped from student_files does not linger.
+  remove_tree(dir)
   for _, d in ipairs({ dir, dir .. "/figures", dir .. "/docs",
                        dir .. "/scripts", dir .. "/scripts/install" }) do
     lfs.mkdir(d)

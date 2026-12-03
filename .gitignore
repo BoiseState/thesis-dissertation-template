@@ -19,8 +19,10 @@
 *.toc
 *-luamml-mathml.html
 
-# Editor files
+# Editor and OS files
 auto/
+.DS_Store
+Thumbs.db
 
 # Variant builds and the student ZIP from scripts/check.lua
 /build/

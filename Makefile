@@ -24,4 +24,4 @@ figures:
 
 clean:
 	latexmk -C $(DOCS:=.tex)
-	rm -rf build *.bbl *.run.xml
+	rm -rf build *.bbl *.run.xml *-luamml-mathml.html
