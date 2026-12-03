@@ -30,13 +30,13 @@ whenever the scripts change.
 ## Building
 
 The class needs LuaLaTeX and a TeX Live from 2025 or later, because older
-versions cannot tag the PDF.
+versions cannot tag the PDF. Each guide covers installing it and building
+on that platform:
 
-```
-make
-```
-
-On Overleaf, upload the files and set Menu > Compiler to LuaLaTeX.
+- [Windows](docs/windows.md#3-build): `latexmk bsu-thesis-dissertation-template.tex`
+- [Mac](docs/mac.md#3-build) and [Linux](docs/linux.md#3-build): `make`
+- [Overleaf](docs/overleaf.md#2-set-the-compiler): set Menu > Compiler to
+  LuaLaTeX, then Recompile
 
 ## Class Options
 
