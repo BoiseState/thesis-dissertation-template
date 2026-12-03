@@ -15,6 +15,11 @@ Section 508 and the ADA Title II rule rely on.
 - `references.bib` - Example bibliography.
 - `latexmkrc` - Tells `latexmk` and Overleaf to build with LuaLaTeX.
 
+## Getting Started
+
+Step-by-step setup for [Windows](docs/windows.md), [Mac](docs/mac.md),
+[Linux](docs/linux.md), and [Overleaf](docs/overleaf.md).
+
 ## Building
 
 The class needs LuaLaTeX and a TeX Live from 2025 or later, because older

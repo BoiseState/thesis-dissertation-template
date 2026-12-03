@@ -1,0 +1,80 @@
+# Using the Template on Windows
+
+These steps install TeX Live, get the template, and build your first PDF.
+Plan on about an hour, most of it waiting for TeX Live to download.
+
+## 1. Install TeX Live
+
+The class needs TeX Live 2025 or later, because older versions cannot build
+the tagged PDF that the accessibility rules require.
+
+1. Download `install-tl-windows.exe` from the [TeX Live
+   site](https://tug.org/texlive/windows.html).
+2. Run it and pick the default (full) scheme. A full install is about 8 GB
+   and includes LuaLaTeX, latexmk, BibTeX, and the Perl that latexmk needs.
+3. Open a new Command Prompt or PowerShell window and make sure it worked:
+
+   ```
+   lualatex --version
+   latexmk --version
+   ```
+
+   The first line of the `lualatex` output should say `TeX Live 2025` or
+   later.
+
+You can use MiKTeX instead, but its latexmk needs a separate Perl install
+(such as Strawberry Perl), so TeX Live is less work.
+
+## 2. Get the Template
+
+On the template's GitHub page, click **Code > Download ZIP** and unzip it
+somewhere you will remember, such as `Documents\thesis`. If you use git,
+clone the repository instead so you can pull in fixes later.
+
+Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
+your `.tex` file.
+
+## 3. Pick an Editor
+
+Any editor works because `latexmk` does the build. Two good options:
+
+- [Visual Studio Code](https://code.visualstudio.com) with the [LaTeX
+  Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
+  extension. It builds with latexmk by default and shows the PDF next to
+  your source every time you save.
+- [TeXstudio](https://www.texstudio.org). Go to **Options > Configure
+  TeXstudio > Build** and set **Build & View** to use **Latexmk**. The
+  templates also start with `% !TEX program = lualatex`, which TeXstudio
+  reads.
+
+## 4. Build
+
+Open a terminal in the template folder and run:
+
+```
+latexmk bsu-thesis-dissertation-template.tex
+```
+
+The `latexmkrc` file tells latexmk to use LuaLaTeX and to run BibTeX for
+you. Windows does not come with `make`, so use the `latexmk` command
+directly. The first build takes a minute while LuaLaTeX caches its fonts,
+and later builds are faster.
+
+If you see `Missing \DocumentMetadata`, the first line of your `.tex` file
+was removed. Put it back, it is what makes the PDF accessible.
+
+## 5. Check Accessibility (Optional)
+
+The template is set up to pass PDF/UA-2, but your own figures and tables
+need alt text and header rows (see the template's Figures and Tables
+chapters). To check your PDF yourself:
+
+1. Install [veraPDF](https://verapdf.org/software/). It needs Java, which
+   the installer will point you to.
+2. Open the veraPDF GUI, choose your PDF, pick the **PDF/UA-2** profile, and
+   click **Validate**.
+
+## Getting Help
+
+For formatting questions, email the Graduate Student Success Center at
+[success@boisestate.edu](mailto:success@boisestate.edu).
