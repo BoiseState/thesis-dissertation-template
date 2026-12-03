@@ -38,9 +38,13 @@ Do these once in the upstream repository.
    update the example in the README.
 7. **Cut the first release.** See [Releasing](#releasing). Until there is a
    release, the setup guides tell students to use **Code > Download ZIP**.
-8. **Check the badges.** The README badges point at the BoiseState
-   repository's workflows, so they show "no status" until each workflow
-   runs there once.
+8. **Check the badges and sample links.** The README's badges and Samples
+   links are relative (`../../actions/...`, `../../releases/...`), so they
+   follow whichever repository shows the README and need no edit after the
+   merge. Badges show "no status" until each workflow runs once, and the
+   sample links work after the first release. The student ZIP's README
+   gets absolute links for the repository that built it (`check.lua`
+   rewrites them using `GITHUB_REPOSITORY`).
 9. **Update the contacts.** The README's Contributors section names the
    primary maintainer, and the setup guides and the sample's Getting Help
    section point students there. Keep that name and email current.

@@ -235,7 +235,15 @@ local function package(pdfs)
     lfs.mkdir(d)
   end
   for _, file in ipairs(student_files) do
-    write(dir .. "/" .. file, read(file))
+    local text = read(file)
+    -- The README links to the repository's releases and workflows with
+    -- relative links, which only work on GitHub. In Actions, make them
+    -- absolute for the repository that built the ZIP.
+    local repo = os.getenv("GITHUB_REPOSITORY")
+    if file == "README.md" and repo then
+      text = text:gsub("%]%(%.%./%.%./", "](https://github.com/" .. repo .. "/")
+    end
+    write(dir .. "/" .. file, text)
   end
   for _, pdf in ipairs(pdfs) do
     write(dir .. "/" .. pdf, read(pdf))

@@ -1,8 +1,8 @@
 # Boise State Thesis and Dissertation Template
 
-[![check](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/check.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/check.yml)
-[![install-scripts](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/install-scripts.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/install-scripts.yml)
-[![release](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/release.yml/badge.svg)](https://github.com/BoiseState/thesis-dissertation-template/actions/workflows/release.yml)
+[![check](../../actions/workflows/check.yml/badge.svg)](../../actions/workflows/check.yml)
+[![install-scripts](../../actions/workflows/install-scripts.yml/badge.svg)](../../actions/workflows/install-scripts.yml)
+[![release](../../actions/workflows/release.yml/badge.svg)](../../actions/workflows/release.yml)
 
 LaTeX class and templates for a Boise State thesis, dissertation, project
 report, or proposal. The class follows the Graduate College's Word template
@@ -14,15 +14,15 @@ Section 508 and the ADA Title II rule rely on.
 
 From the latest release:
 
-- [Thesis and dissertation sample (PDF)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-thesis-dissertation-template.pdf)
-- [Proposal sample (PDF)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-proposal.pdf)
-- [Student download (ZIP)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-thesis-template.zip): the files you need
+- [Thesis and dissertation sample (PDF)](../../releases/latest/download/bsu-thesis-dissertation-template.pdf)
+- [Proposal sample (PDF)](../../releases/latest/download/bsu-proposal.pdf)
+- [Student download (ZIP)](../../releases/latest/download/bsu-thesis-template.zip): the files you need
   to write, the setup guides, and the setup scripts
-- [Accessibility reports (ZIP)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/verapdf-reports.zip): veraPDF summary
+- [Accessibility reports (ZIP)](../../releases/latest/download/verapdf-reports.zip): veraPDF summary
   and verbose reports for the samples
 
-These links always point at the newest release, so they stay current
-without editing this file.
+These links always point at the newest release of whichever repository
+you are viewing, so they stay current without editing this file.
 
 ## Files
 
