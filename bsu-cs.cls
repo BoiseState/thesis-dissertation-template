@@ -564,25 +564,17 @@
   \section*{#1}%
   \addcontentsline{toc}{section}{#1}}
 
-%% References ----------------------------------------------------------------
+%% References -----------------------------------------------------------------
 %
-% "REFERENCES" heading in the table of contents, entries with a hanging
-% indent and 1.5 line spacing.
-
-\renewenvironment{thebibliography}[1]
-  {\bsu@frontheading{\bibname}%
-   \begin{spacing}{1.25}%
-   \list{\@biblabel{\@arabic\c@enumiv}}%
-     {\settowidth\labelwidth{\@biblabel{#1}}%
-      \leftmargin\labelwidth \advance\leftmargin\labelsep
-      \setlength\itemsep{6pt}%
-      \@openbib@code
-      \usecounter{enumiv}%
-      \let\p@enumiv\@empty
-      \renewcommand\theenumiv{\@arabic\c@enumiv}}%
-   \sloppy\clubpenalty4000\@clubpenalty\clubpenalty
-   \widowpenalty4000\sfcode`\.\@m}
-  {\def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}%
-   \endlist\end{spacing}\clearpage}
+% natbib with bsu-chicago.bst gives author-date citations and references as
+% in the Word template: \citep{key} for (Author 2011), \citet{key} for
+% Author (2011). The list has a 0.5 in hanging indent, 1.5 line spacing, and
+% 6 pt between entries, like Word's Bibliography style.
+\RequirePackage{natbib}
+\bibpunct{(}{)}{;}{a}{}{,}
+\renewcommand\bibsection{\bsu@frontheading{\bibname}}
+\renewcommand\bibfont{\onehalfspacing}
+\setlength\bibhang{0.5in}
+\setlength\bibsep{6pt}
 
 \endinput

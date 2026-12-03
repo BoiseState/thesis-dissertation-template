@@ -57,6 +57,7 @@ local student_files = {
   "bsu-thesis-dissertation-template.tex",
   "bsu-proposal.tex",
   "references.bib",
+  "bsu-chicago.bst",
   "latexmkrc",
   "figures/README.md",
   "figures/points-by-team.pdf",

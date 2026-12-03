@@ -33,6 +33,7 @@ tex-ini-files
 
 # Packages the class and templates load
 amsmath
+natbib
 bigintcalc
 bitset
 bookmark

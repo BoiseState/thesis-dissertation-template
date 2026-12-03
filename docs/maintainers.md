@@ -60,6 +60,7 @@ Do these once in the upstream repository.
 | `bsu-thesis-dissertation-template.tex` | Thesis, dissertation, and project report sample. It doubles as the formatting guide for students. |
 | `bsu-proposal.tex` | Proposal sample. |
 | `references.bib` | Example bibliography used by both samples. |
+| `bsu-chicago.bst` | Author-date reference style matching the Word template: `chicagoa.bst` with full first names and the year as "2011." The class loads natbib and sets the citation punctuation and list layout. |
 | `latexmkrc` | Makes `latexmk` and Overleaf build with LuaLaTeX and run BibTeX. |
 | `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
 | `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). |

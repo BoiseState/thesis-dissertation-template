@@ -13,6 +13,8 @@ Section 508 and the ADA Title II rule rely on.
 - `bsu-proposal.tex` - Start here for a proposal.
 - `bsu-cs.cls` - The class. Keep it in the same folder as your `.tex` file.
 - `references.bib` - Example bibliography.
+- `bsu-chicago.bst` - Author-date reference style that matches the Word
+  template.
 - `latexmkrc` - Tells `latexmk` and Overleaf to build with LuaLaTeX.
 - `scripts/check.lua` - Builds and checks everything (see Checking).
 

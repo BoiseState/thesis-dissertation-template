@@ -15,8 +15,8 @@ git clone <repository URL> thesis
 cd thesis
 ```
 
-Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
-your `.tex` file.
+Keep `bsu-cs.cls`, `bsu-chicago.bst`, `latexmkrc`, and `references.bib` in
+the same folder as your `.tex` file.
 
 ## 2. Set Up Your Mac
 

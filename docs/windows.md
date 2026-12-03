@@ -11,8 +11,8 @@ If there is no release yet, use **Code > Download ZIP** instead. Unzip it
 somewhere you will remember, such as `Documents\thesis`. If you use git,
 clone the repository instead so you can pull in fixes later.
 
-Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
-your `.tex` file.
+Keep `bsu-cs.cls`, `bsu-chicago.bst`, `latexmkrc`, and `references.bib` in
+the same folder as your `.tex` file.
 
 ## 2. Set Up Your Computer
 

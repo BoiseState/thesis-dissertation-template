@@ -309,14 +309,21 @@ the chapter number, so the third table in Appendix B is Table B.3.
 
 \chapter{Citing Sources}
 
-Cite sources with \verb|\cite|, as in~\cite{author2011example,doe1903imaginary}.
-List them in \texttt{references.bib}, and \LaTeX{} builds the reference list
-in the style named by \verb|\bibliographystyle|. Use the style your field
-expects, and use it consistently.
+Citations and references are author-date, as in the Word template. Use
+\verb|\citep| for a citation in parentheses, as in this sentence
+\citep{author2011example, doe1903imaginary}, and \verb|\citet| when the
+author is part of the sentence, as in \citet{doe1903imaginary}. List your
+sources in \texttt{references.bib}, and \LaTeX{} builds the reference list
+with \texttt{bsu-chicago.bst}.
+
+If your field uses another style, change \verb|\bibliographystyle|. For
+numbered citations, use \verb|plainnat| and add
+\verb|\setcitestyle{numbers, square}| to the preamble. Use the style your
+field expects, and use it consistently.
 
 \backmatter
 
-\bibliographystyle{plain}
+\bibliographystyle{bsu-chicago}
 \bibliography{references}
 
 \appendix
