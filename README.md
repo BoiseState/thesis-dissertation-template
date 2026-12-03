@@ -126,11 +126,13 @@ to `build/verapdf`.
 
 ## Releases
 
-Pushing a tag like `v3.0.0` publishes a GitHub Release with
-`bsu-thesis-template.zip` (just the files a student needs, the setup guides,
-and the sample PDFs) and `verapdf-reports.zip` (the accessibility reports
-for that release). Every CI run also keeps that ZIP as a download. The
-links under Samples point at the newest release's files by name, so keep
+Releases are named by date, like `2026.12.03`. Run `texlua
+scripts/release.lua` (add `--dry-run` to preview) to stamp the date in the
+class, check everything, and push a tag. The tag publishes a GitHub Release
+with `bsu-thesis-template.zip` (just the files a student needs, the setup
+guides, and the sample PDFs) and `verapdf-reports.zip` (the accessibility
+reports for that release). Every CI run also keeps that ZIP as a download.
+The links under Samples point at the newest release's files by name, so keep
 those file names the same.
 
 ## Maintaining

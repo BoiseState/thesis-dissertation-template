@@ -30,12 +30,10 @@ Do these once in the upstream repository.
 5. **Fill in the clone URL.** `docs/mac.md` and `docs/linux.md` say
    `git clone <repository URL> thesis`. Replace the placeholder with
    `https://github.com/BoiseState/thesis-dissertation-template.git`.
-6. **Pick a release tag scheme.** `release.yml` publishes on tags that start
-   with `v`, and `\ProvidesClass` in `bsu-cs.cls` says `v3.0`. The fork
-   planned date-based tags (such as `2026.12.03`, matching the date in
-   `\ProvidesClass`) but did not switch yet. Choose one, update the `tags:`
-   pattern in `release.yml` and the `\ProvidesClass` line to match, and
-   update the example in the README.
+6. **Let the release script find the default branch.**
+   `scripts/release.lua` reads origin's default branch from
+   `refs/remotes/origin/HEAD`. If a clone does not have it, run
+   `git remote set-head origin --auto` once.
 7. **Cut the first release.** See [Releasing](#releasing). Until there is a
    release, the setup guides tell students to use **Code > Download ZIP**.
 8. **Check the badges and sample links.** The README's badges and Samples
@@ -241,24 +239,28 @@ changes, or by hand. Each job downloads all of TeX Live, so expect 30 to
 
 ### release.yml
 
-Runs when a matching tag is pushed. It runs the full check and publishes a
+Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full check and publishes a
 GitHub Release with the student ZIP, both sample PDFs, and
 `verapdf-reports.zip`.
 
 ## Releasing
 
-1. Update the date (and version, if you use one) in the `\ProvidesClass`
-   line of `bsu-cs.cls`, commit, and push.
-2. Wait for the check workflow to pass on that commit.
-3. Tag the commit and push the tag:
+Releases are named for the day they are made, like `2026.12.03`. A second
+release on the same day gets a number after the date (`2026.12.03.2`).
+
+1. Make sure the check workflow passes on the default branch.
+2. From an up to date clone of the default branch with no changes, run:
 
    ```
-   git tag v3.0.0
-   git push origin v3.0.0
+   texlua scripts/release.lua --dry-run
+   texlua scripts/release.lua
    ```
 
-   Use whatever scheme you chose in setup step 6.
-4. The release workflow builds everything and publishes the release.
+   The dry run shows the tag and every command without changing anything.
+   The real run puts the date in the `\ProvidesClass` line of
+   `bsu-cs.cls`, runs the full check, commits, tags, and pushes the commit
+   and the tag.
+3. The release workflow builds everything and publishes the release.
    Students download `bsu-thesis-template.zip` from it. The README's
    Samples links use GitHub's `releases/latest/download/<file>` URLs, so
    they pick up the new release on their own as long as the asset names in

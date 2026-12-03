@@ -26,6 +26,21 @@ each PDF in `build/verapdf`.
 The variants and the ZIP go in `build/`. `make check`, the pre-push hook,
 and CI all run this script.
 
+## release.lua - Cut a Release
+
+Names the release for today's date (`2026.12.03`, or `2026.12.03.2` for a
+second release that day), puts the date in the `\ProvidesClass` line of
+`bsu-cs.cls`, runs the full check, then commits, tags, and pushes. Pushing
+the tag starts the release workflow, which publishes the GitHub Release.
+
+```
+texlua scripts/release.lua --dry-run
+texlua scripts/release.lua
+```
+
+Run it on an up to date default branch with no changes. `--dry-run` shows
+the tag and every command without changing anything.
+
 ## install/ - Set Up a Computer
 
 Each script installs TeX Live 2025 or later, latexmk, VS Code, and the
