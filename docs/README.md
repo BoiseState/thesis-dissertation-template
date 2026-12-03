@@ -22,6 +22,11 @@ spacing, headings, page numbers, and front matter), so check it if you are
 unsure what a page should look like. You do not need Word to use the LaTeX
 template.
 
+## Maintainers
+
+[maintainers.md](maintainers.md) explains how the class works, how it is
+checked and released, and the one-time setup the upstream repository needs.
+
 ## Getting Help
 
 For formatting questions, email the primary maintainer listed in the

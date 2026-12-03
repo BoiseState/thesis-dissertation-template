@@ -1,0 +1,254 @@
+# Maintainer Guide
+
+This guide is for whoever maintains the template in the
+[BoiseState](https://github.com/BoiseState/thesis-dissertation-template)
+repository. The modern version was built in a fork and merged in, so the
+first section lists the setup the upstream repository needs once. The rest
+explains how the class works, how it is checked, and how to release it.
+
+## After the Merge: One-Time Setup
+
+Do these once in the upstream repository.
+
+1. **Check that Actions runs.** Actions is on and allows all actions as of
+   December 2026, so the workflows in `.github/workflows` run without
+   changes. They use `actions/checkout`, `actions/upload-artifact`,
+   `TeX-Live/setup-texlive-action`, and the `verapdf/cli` Docker image. If
+   the organization ever restricts actions, allow those.
+2. **Run the workflows by hand once.** In the Actions tab, run **check** and
+   **install-scripts** with **Run workflow** to confirm both pass in the
+   upstream repository. install-scripts installs all of TeX Live on four
+   machines, so it takes 30 to 60 minutes.
+3. **Let the release workflow publish.** `release.yml` asks for
+   `contents: write` so it can create releases. If the organization caps
+   workflow permissions and the first release fails with a 403 error, go to
+   **Settings > Actions > General > Workflow permissions** and choose
+   **Read and write permissions**.
+4. **Protect master (optional).** In **Settings > Branches**, require the
+   status checks `check (ubuntu-latest)`, `check (macos-latest)`, and
+   `check (windows-latest)` before merging pull requests.
+5. **Fill in the clone URL.** `docs/mac.md` and `docs/linux.md` say
+   `git clone <repository URL> thesis`. Replace the placeholder with
+   `https://github.com/BoiseState/thesis-dissertation-template.git`.
+6. **Pick a release tag scheme.** `release.yml` publishes on tags that start
+   with `v`, and `\ProvidesClass` in `bsu-cs.cls` says `v3.0`. The fork
+   planned date-based tags (such as `2026.12.03`, matching the date in
+   `\ProvidesClass`) but did not switch yet. Choose one, update the `tags:`
+   pattern in `release.yml` and the `\ProvidesClass` line to match, and
+   update the example in the README.
+7. **Cut the first release.** See [Releasing](#releasing). Until there is a
+   release, the setup guides tell students to use **Code > Download ZIP**.
+8. **Update the contacts.** The README's Contributors section names the
+   primary maintainer, and the setup guides and the sample's Getting Help
+   section point students there. Keep that name and email current.
+9. **Tell the Graduate College.** Their formatting page links to this
+   repository. Students now need LuaLaTeX and TeX Live 2025 or later, and
+   Overleaf users must change the compiler, so their instructions may need
+   a note.
+10. **Turn on the pre-push hook in your clone** (every maintainer, once per
+    clone):
+
+    ```
+    git config core.hooksPath .githooks
+    ```
+
+## What Is in the Repository
+
+| Path | What it is |
+|---|---|
+| `bsu-cs.cls` | The class. Everything about formatting lives here. |
+| `bsu-thesis-dissertation-template.tex` | Thesis, dissertation, and project report sample. It doubles as the formatting guide for students. |
+| `bsu-proposal.tex` | Proposal sample. |
+| `references.bib` | Example bibliography used by both samples. |
+| `latexmkrc` | Makes `latexmk` and Overleaf build with LuaLaTeX and run BibTeX. |
+| `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
+| `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). |
+| `scripts/check.lua` | Builds and checks everything. See [Checks](#checks). |
+| `scripts/install/` | Setup scripts for student computers. See [Setup Scripts](#setup-scripts). |
+| `.githooks/pre-push` | Runs the check before every push. |
+| `.github/workflows/` | CI: `check.yml`, `install-scripts.yml`, `release.yml`. |
+| `.github/tl-packages.txt` | TeX Live packages CI installs. |
+| `Makefile` | Shortcuts for macOS and Linux (`make`, `make check`, `make figures`, `make clean`). |
+
+The sample PDFs are not committed. CI builds them, and releases publish
+them.
+
+## How the Class Works
+
+### Source of Truth
+
+`docs/Boise State Dissertation and Thesis Template.dotm` is the Graduate
+College's Word template, and the class copies its formatting: margins,
+spacing, heading styles, captions, page numbers, and the title, copyright,
+and approval pages. When the Graduate College updates the Word template,
+replace the `.dotm` and compare page by page.
+
+To read the Word template's exact settings, unzip the `.dotm` and read
+`word/document.xml` and `word/styles.xml`. Look at the run properties
+(`w:rPr`: size, bold, caps) and real tab characters (`w:tab` inside a run),
+not just the text. Tab stop definitions (`w:tabs` inside `w:pPr`) are not
+tabs in the text, and mixing the two up once put the approval page
+indents in the wrong place.
+
+### Accessibility
+
+The class builds a tagged PDF that meets PDF/UA-2. Three things make that
+work:
+
+- `\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}` at the top
+  of each `.tex` file turns on the LaTeX tagging code. The class stops with
+  an error if it is missing.
+- LuaLaTeX is required (`\RequireLuaTeX`), since it is the only engine that
+  tags math fully.
+- The class only loads packages the LaTeX project lists as compatible with
+  tagging. Check the [tagging status
+  list](https://latex3.github.io/tagging-project/tagging-status/) before
+  adding one. caption, listings, minted, titlesec, tocloft, float,
+  subcaption, and multirow currently break tagging, which is why the class
+  formats captions, the table of contents, and headings itself.
+
+An image without alt text is a hard error (the tagging code's
+`alt-text-missing` message is raised to an error), because otherwise the
+file name is used as alt text and validators still pass.
+
+### Fragile Spots
+
+These parts of the class work with internals of the LaTeX tagging code
+(latex-lab). A TeX Live update can break them, and the weekly CI run is
+there to catch that.
+
+- **Table of contents lines** (`\bsu@tocline`) copy the kernel's
+  `\@dottedtocline` with its tagging hooks, because the tagging code's
+  version ignores the indents the Word template needs.
+- **Captions** (`\@makecaption`) are redefined at `begindocument/end`,
+  after the tagging code defines its own, and keep its tagging sockets.
+- **The code environment** replaces `\@xverbatim` so verbatim reads up to
+  `\end{code}`, then closes the verbatim and the figure with real `\end`
+  commands so the tagging code sees ordinary environments.
+- **Appendices** use a copy of the original `\chapter` made with
+  `\NewCommandCopy`, not `\let`, because `\chapter` is a robust command.
+
+### Measured Values
+
+Two spacings were measured from the built PDF with `pdftotext -bbox`,
+because they depend on how TeX places the first line of a page:
+
+- `\bsu@headdrop` (46.5 pt) puts the capitals of chapter and front matter
+  headings 2 in from the top of the page.
+- `\vspace*{65pt}` on the title page puts the title 2.25 in from the top.
+
+If you change the font, spacing, or `geometry` settings, measure again: the
+top of the capitals should be at 144 pt (2 in) and 162 pt (2.25 in).
+
+## Checks
+
+```
+texlua scripts/check.lua
+```
+
+This builds both samples and three variants with other class options
+(`dissertation,oneside`, `project` with a Creative Commons license, and
+`dissertation,proposal`), fails if a log shows undefined references,
+missing characters, or tagging warnings, and validates every PDF with
+veraPDF against PDF/UA-2. The variants are defined at the top of
+`check.lua`. Add one there when you add a class option.
+
+- `--no-verapdf` skips veraPDF.
+- `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP.
+  Its contents are the `student_files` list in `check.lua`.
+- `VERAPDF` overrides the veraPDF command, for example
+  `VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4"`.
+
+Install veraPDF with `brew install verapdf` on a Mac, or
+`scripts/install/<platform> --verapdf` elsewhere. `make check` and the
+pre-push hook run the same script.
+
+## Continuous Integration
+
+### check.yml
+
+Runs on every push to master, every pull request, every Monday at 09:00
+UTC, and by hand. It installs TeX Live on Linux, macOS, and Windows with
+`setup-texlive-action` and runs `check.lua`:
+
+- Linux runs veraPDF from the `verapdf/cli` Docker image and uploads the
+  student ZIP as a workflow download.
+- macOS installs veraPDF with Homebrew.
+- Windows has no veraPDF, so it builds and checks the logs only.
+
+The Monday run catches TeX Live updates that break the class even when
+nobody has pushed.
+
+### tl-packages.txt
+
+CI installs only the packages in `.github/tl-packages.txt`, not all of TeX
+Live, which keeps the runs to a few minutes. Keep it current:
+
+- If setup fails with `PackageNotFound`, a package was renamed or merged
+  upstream. In 2026, `l3backend` was merged into `l3kernel` and
+  `pdfmanagement-testphase` became `pdfmanagement`. Look the name up on
+  [CTAN](https://ctan.org) or with `tlmgr info <name>` and fix the list.
+- If a build fails with ``File `something.sty' not found``, the class or a
+  sample now uses a package that is not in the list. Run
+  `tlmgr search --global --file something.sty` to find the package and add
+  it.
+
+### install-scripts.yml
+
+Runs each setup script on a fresh Ubuntu, Fedora (container), macOS, and
+Windows machine with `--verapdf` and no editor, then runs `check.lua` with
+what the script installed. It runs when anything in `scripts/install/`
+changes, or by hand. Each job downloads all of TeX Live, so expect 30 to
+60 minutes.
+
+### release.yml
+
+Runs when a matching tag is pushed. It runs the full check and publishes a
+GitHub Release with the student ZIP and both sample PDFs.
+
+## Releasing
+
+1. Update the date (and version, if you use one) in the `\ProvidesClass`
+   line of `bsu-cs.cls`, commit, and push.
+2. Wait for the check workflow to pass on that commit.
+3. Tag the commit and push the tag:
+
+   ```
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
+
+   Use whatever scheme you chose in setup step 6.
+4. The release workflow builds everything and publishes the release.
+   Students download `bsu-thesis-template.zip` from it.
+
+## Setup Scripts
+
+`scripts/install/` has one script per platform (`windows.ps1`, `mac.sh`,
+`ubuntu.sh`, `fedora.sh`), with shared bash helpers in `common.sh`. Each
+installs TeX Live 2025 or later, latexmk, VS Code, and LaTeX Workshop,
+skipping anything installed, and builds the sample once. `--verapdf`
+(`-VeraPDF`) adds veraPDF.
+
+- On Ubuntu and Fedora, the scripts use the distribution's TeX Live when it
+  is 2025 or later and otherwise install TeX Live from tug.org.
+- veraPDF on Linux and Windows is installed with its IzPack installer and
+  an auto-install file. The pack names in that file must match veraPDF's
+  own
+  [docker-install.xml](https://github.com/veraPDF/veraPDF-apps/blob/integration/docker-install.xml);
+  if veraPDF renames its packs, update both copies (`common.sh` and
+  `windows.ps1`).
+- `scripts/README.md` lists every option.
+
+## Known Limitations
+
+- **Code listings:** no syntax highlighting, since listings and minted
+  break tagging. The `code` environment uses tagged verbatim instead.
+- **biblatex:** only partly compatible with tagging, so the samples use
+  BibTeX.
+- **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
+  Windows script use TeX Live.
+- **Windows CI:** builds and checks logs but does not run veraPDF.
+- **Sample PDFs online:** the fork planned to publish them with GitHub Pages
+  on every push but did not set it up. Until then, they are on releases and
+  in the check workflow's downloads.
