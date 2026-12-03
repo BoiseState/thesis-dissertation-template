@@ -488,8 +488,10 @@
     \UseTaggingSocket{caption/end}%
     \vskip\belowcaptionskip}}
 
-% Single spacing inside tables.
+% Single spacing inside tables, and in table floats so the caption sits
+% right above the table.
 \AtBeginEnvironment{tabular}{\singlespacing}
+\AtBeginEnvironment{table}{\singlespacing}
 
 % Code: the kernel's verbatim environment is fully tagged (each line becomes a
 % code line), unlike listings or minted. Set it single spaced in smaller type.
