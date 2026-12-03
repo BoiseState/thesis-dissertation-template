@@ -255,7 +255,10 @@ GitHub Release with the student ZIP, both sample PDFs, and
 
    Use whatever scheme you chose in setup step 6.
 4. The release workflow builds everything and publishes the release.
-   Students download `bsu-thesis-template.zip` from it.
+   Students download `bsu-thesis-template.zip` from it. The README's
+   Samples links use GitHub's `releases/latest/download/<file>` URLs, so
+   they pick up the new release on their own as long as the asset names in
+   `release.yml` stay the same.
 
 ## Setup Scripts
 

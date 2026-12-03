@@ -10,6 +10,20 @@ report, or proposal. The class follows the Graduate College's Word template
 tagged PDF that passes PDF/UA-2, the accessibility standard for PDFs that
 Section 508 and the ADA Title II rule rely on.
 
+## Samples
+
+From the latest release:
+
+- [Thesis and dissertation sample (PDF)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-thesis-dissertation-template.pdf)
+- [Proposal sample (PDF)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-proposal.pdf)
+- [Student download (ZIP)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/bsu-thesis-template.zip): the files you need
+  to write, the setup guides, and the setup scripts
+- [Accessibility reports (ZIP)](https://github.com/BoiseState/thesis-dissertation-template/releases/latest/download/verapdf-reports.zip): veraPDF summary
+  and verbose reports for the samples
+
+These links always point at the newest release, so they stay current
+without editing this file.
+
 ## Files
 
 - `bsu-thesis-dissertation-template.tex` - Start here for a thesis,
@@ -115,7 +129,9 @@ to `build/verapdf`.
 Pushing a tag like `v3.0.0` publishes a GitHub Release with
 `bsu-thesis-template.zip` (just the files a student needs, the setup guides,
 and the sample PDFs) and `verapdf-reports.zip` (the accessibility reports
-for that release). Every CI run also keeps that ZIP as a download.
+for that release). Every CI run also keeps that ZIP as a download. The
+links under Samples point at the newest release's files by name, so keep
+those file names the same.
 
 ## Maintaining
 
