@@ -21,3 +21,6 @@
 
 # Editor files
 auto/
+
+# Variant builds and the student ZIP from scripts/check.lua
+/build/

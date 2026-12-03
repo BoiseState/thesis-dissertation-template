@@ -27,7 +27,9 @@ You can use MiKTeX instead, but its latexmk needs a separate Perl install
 
 ## 2. Get the Template
 
-On the template's GitHub page, click **Code > Download ZIP** and unzip it
+Download `bsu-thesis-template.zip` from the newest release on the
+template's GitHub page. It has just the files you need and the sample PDFs.
+If there is no release yet, use **Code > Download ZIP** instead. Unzip it
 somewhere you will remember, such as `Documents\thesis`. If you use git,
 clone the repository instead so you can pull in fixes later.
 
@@ -74,7 +76,9 @@ chapters). To check your PDF yourself:
 2. Open the veraPDF GUI, choose your PDF, pick the **PDF/UA-2** profile, and
    click **Validate**.
 
+If you cloned the repository, `texlua scripts/check.lua` builds and checks
+the templates the same way CI does.
+
 ## Getting Help
 
-For formatting questions, email the Graduate Student Success Center at
-[success@boisestate.edu](mailto:success@boisestate.edu).
+For formatting questions, email the primary maintainer listed in the [README](../README.md#contributors).

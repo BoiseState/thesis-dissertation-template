@@ -14,6 +14,7 @@ Section 508 and the ADA Title II rule rely on.
 - `bsu-cs.cls` - The class. Keep it in the same folder as your `.tex` file.
 - `references.bib` - Example bibliography.
 - `latexmkrc` - Tells `latexmk` and Overleaf to build with LuaLaTeX.
+- `scripts/check.lua` - Builds and checks everything (see Checking).
 
 ## Getting Started
 
@@ -53,6 +54,8 @@ and PDF tagging. You still need to:
   decorative images.
 - Give every table a header row. The templates mark the first row as the
   header with `\tagpdfsetup{table/header-rows={1}}`.
+- Put code in a `verbatim` environment inside a figure, as the template
+  shows. The `listings` and `minted` packages break tagging.
 - Check a package on the [tagging status
   list](https://latex3.github.io/tagging-project/tagging-status/) before you
   add it. Some common ones (caption, listings, titlesec, tocloft, float,
@@ -65,22 +68,32 @@ More reading:
 
 ## Checking
 
-`make check` builds both templates, fails on undefined references or tagging
-warnings in the logs, and validates both PDFs against PDF/UA-2 with
-[veraPDF](https://verapdf.org). Install veraPDF first:
-
 ```
-brew install verapdf
+texlua scripts/check.lua
 ```
 
-The pre-push hook runs `make check`. Turn it on once per clone:
+This builds both templates plus variants with other class options, fails on
+undefined references or tagging warnings in the logs, and validates every
+PDF against PDF/UA-2 with [veraPDF](https://verapdf.org). It runs on
+Windows, macOS, and Linux, since `texlua` comes with TeX Live. `make check`
+runs the same thing. Install veraPDF first (`brew install verapdf` on a Mac),
+or add `--no-verapdf` to skip it.
+
+The pre-push hook runs the check. Turn it on once per clone:
 
 ```
 git config core.hooksPath .githooks
 ```
 
-CI runs the same checks on every push and pull request and keeps the built
-PDFs as a download on the workflow run.
+CI runs the check on Linux, macOS, and Windows for every push and pull
+request, and every Monday to catch TeX Live updates. Windows runners have
+no veraPDF, so Windows only builds and checks the logs.
+
+## Releases
+
+Pushing a tag like `v3.0.0` publishes a GitHub Release with
+`bsu-thesis-template.zip` (just the files a student needs, the setup guides,
+and the sample PDFs). Every CI run also keeps that ZIP as a download.
 
 ## Links
 

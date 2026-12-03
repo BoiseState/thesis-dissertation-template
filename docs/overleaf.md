@@ -6,8 +6,9 @@ email.
 
 ## 1. Upload the Template
 
-1. On the template's GitHub page, click **Code > Download ZIP**. Do not
-   unzip it.
+1. Download `bsu-thesis-template.zip` from the newest release on the
+   template's GitHub page (or use **Code > Download ZIP** if there is no
+   release yet). Do not unzip it.
 2. In Overleaf, click **New Project > Upload Project** and choose the ZIP
    file.
 
@@ -34,8 +35,9 @@ Edit the `.tex` file you set as the main document. Keep `bsu-cs.cls`,
 the **Upload** button in the file list, and put your citations in
 `references.bib`.
 
-You can delete the other template file, the `docs`, `scripts`, and
-`.github` folders, and the `Makefile`. Overleaf does not use them.
+You can delete the other template file and the `docs` folder. If you used
+**Code > Download ZIP**, you can also delete the `scripts` and `.github`
+folders and the `Makefile`. Overleaf does not use them.
 
 If you see `Missing \DocumentMetadata`, the first line of your `.tex` file
 was removed. Put it back, it is what makes the PDF accessible. If you see
@@ -59,5 +61,4 @@ covers more.
 
 ## Getting Help
 
-For formatting questions, email the Graduate Student Success Center at
-[success@boisestate.edu](mailto:success@boisestate.edu).
+For formatting questions, email the primary maintainer listed in the [README](../README.md#contributors).

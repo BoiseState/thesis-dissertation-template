@@ -475,6 +475,12 @@
 % Single spacing inside tables.
 \AtBeginEnvironment{tabular}{\singlespacing}
 
+% Code: the kernel's verbatim environment is fully tagged (each line becomes a
+% code line), unlike listings or minted. Set it single spaced in smaller type
+% and put it in a figure to give it a caption.
+\AtBeginEnvironment{verbatim}{%
+  \singlespacing\small\setlength\topsep{0pt}\setlength\partopsep{0pt}}
+
 %% Appendices ------------------------------------------------------------------
 %
 % Each appendix gets a page with just "APPENDIX A", and the title (given to

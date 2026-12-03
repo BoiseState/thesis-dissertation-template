@@ -29,8 +29,10 @@ If you installed MacTeX a while ago, update it with **TeX Live Utility** or
 
 ## 2. Get the Template
 
-On the template's GitHub page, click **Code > Download ZIP** and unzip it,
-or clone it with git so you can pull in fixes later:
+Download `bsu-thesis-template.zip` from the newest release on the
+template's GitHub page. It has just the files you need and the sample PDFs.
+If there is no release yet, use **Code > Download ZIP** instead. Unzip it,
+or clone the repository with git so you can pull in fixes later:
 
 ```
 git clone <repository URL> thesis
@@ -76,11 +78,10 @@ brew install verapdf
 make check
 ```
 
-`make check` builds both templates, looks for warnings in the logs, and
+`make check` builds the templates, looks for warnings in the logs, and
 validates the PDFs. To check your own file, run
-`scripts/check-pdfs.sh yourfile.pdf`.
+`verapdf --flavour ua2 --format text yourfile.pdf`.
 
 ## Getting Help
 
-For formatting questions, email the Graduate Student Success Center at
-[success@boisestate.edu](mailto:success@boisestate.edu).
+For formatting questions, email the primary maintainer listed in the [README](../README.md#contributors).

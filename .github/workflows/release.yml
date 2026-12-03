@@ -1,0 +1,32 @@
+name: release
+
+# Pushing a tag such as v3.0.0 builds and checks everything, then publishes
+# a GitHub Release with the student ZIP and the sample PDFs.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: TeX-Live/setup-texlive-action@v4
+        with:
+          package-file: .github/tl-packages.txt
+      - name: Build and check
+        env:
+          VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
+        run: texlua scripts/check.lua --package
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          build/bsu-thesis-template.zip
+          bsu-thesis-dissertation-template.pdf
+          bsu-proposal.pdf
+          --title "$GITHUB_REF_NAME" --generate-notes

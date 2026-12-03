@@ -1,0 +1,216 @@
+-- Build the templates and check that the PDFs are accessible.
+--
+-- Run with texlua, which comes with every TeX Live install, so this works
+-- the same on Windows, macOS, and Linux:
+--
+--   texlua scripts/check.lua              build, check logs, run veraPDF
+--   texlua scripts/check.lua --no-verapdf skip veraPDF
+--   texlua scripts/check.lua --package    also build the student ZIP
+--
+-- Besides the two templates, it builds variants with other class options
+-- (in build/) so a change that breaks only one option is caught.
+--
+-- Set VERAPDF to another command, such as a docker run line, to use a
+-- veraPDF that is not on PATH.
+
+local windows = os.type == "windows"
+local sep = windows and "\\" or "/"
+
+local templates = { "bsu-thesis-dissertation-template", "bsu-proposal" }
+
+-- Each variant copies a template and makes text replacements in it.
+local variants = {
+  {
+    name = "dissertation-oneside",
+    from = "bsu-thesis-dissertation-template",
+    edits = {
+      { "\\documentclass[thesis]{bsu-cs}",
+        "\\documentclass[dissertation,oneside]{bsu-cs}" },
+    },
+  },
+  {
+    name = "project-license",
+    from = "bsu-thesis-dissertation-template",
+    edits = {
+      { "\\documentclass[thesis]{bsu-cs}", "\\documentclass[project]{bsu-cs}" },
+      { "% \\license[by-nc.pdf]{Creative Commons Attribution-NonCommercial 4.0\n%   International License}",
+        "\\license{Creative Commons Attribution-NonCommercial 4.0\n  International License}" },
+    },
+  },
+  {
+    name = "dissertation-proposal",
+    from = "bsu-proposal",
+    edits = {
+      { "\\documentclass[thesis,proposal]{bsu-cs}",
+        "\\documentclass[dissertation,proposal]{bsu-cs}" },
+    },
+  },
+}
+
+-- Files a student needs, for the release ZIP.
+local student_files = {
+  "bsu-cs.cls",
+  "bsu-thesis-dissertation-template.tex",
+  "bsu-proposal.tex",
+  "references.bib",
+  "latexmkrc",
+  "figures/points-by-team.pdf",
+  "docs/windows.md",
+  "docs/mac.md",
+  "docs/linux.md",
+  "docs/overleaf.md",
+}
+
+-- Log lines that mean the PDF is wrong or less accessible even though it
+-- was produced.
+local log_problems = {
+  "LaTeX Warning: Reference .* undefined",
+  "LaTeX Warning: Citation .* undefined",
+  "There were undefined references",
+  "Missing character",
+  "Package tagpdf Warning",
+  "Package tag Warning",
+}
+
+local function native(path)
+  return (path:gsub("/", sep))
+end
+
+local function run(cmd)
+  print("> " .. cmd)
+  local ok = os.execute(cmd)
+  return ok == true or ok == 0
+end
+
+local function read(path)
+  local f = assert(io.open(path, "rb"))
+  local text = f:read("a")
+  f:close()
+  return text
+end
+
+local function write(path, text)
+  local f = assert(io.open(path, "wb"))
+  f:write(text)
+  f:close()
+end
+
+local function replace(text, old, new)
+  local i, j = text:find(old, 1, true)
+  assert(i, "variant edit not found: " .. old)
+  return text:sub(1, i - 1) .. new .. text:sub(j + 1)
+end
+
+local function build(tex, outdir)
+  local cmd = "latexmk -interaction=nonstopmode -halt-on-error"
+  if outdir then
+    cmd = cmd .. " -outdir=" .. outdir
+  end
+  return run(cmd .. " " .. native(tex))
+end
+
+local function check_log(log)
+  local ok = true
+  for line in read(log):gmatch("[^\n]+") do
+    for _, pattern in ipairs(log_problems) do
+      if line:find(pattern) then
+        print(log .. ": " .. line)
+        ok = false
+      end
+    end
+  end
+  return ok
+end
+
+local function verapdf(pdf)
+  local cmd = (os.getenv("VERAPDF") or "verapdf")
+    .. " --flavour ua2 --format text --verbose " .. pdf .. " 2>&1"
+  local pipe = assert(io.popen(cmd))
+  local out = pipe:read("a")
+  pipe:close()
+  -- veraPDF prints "PASS <file> ua2" or "FAIL <file> ua2" and the rules
+  -- that failed.
+  if out:find("^PASS ") or out:find("\nPASS ") then
+    print("PDF/UA-2 pass: " .. pdf)
+    return true
+  end
+  print(out)
+  print("PDF/UA-2 fail: " .. pdf)
+  return false
+end
+
+local function package(pdfs)
+  local name = "bsu-thesis-template"
+  local dir = "build/" .. name
+  for _, d in ipairs({ dir, dir .. "/figures", dir .. "/docs" }) do
+    lfs.mkdir(d)
+  end
+  for _, file in ipairs(student_files) do
+    write(dir .. "/" .. file, read(file))
+  end
+  for _, pdf in ipairs(pdfs) do
+    write(dir .. "/" .. pdf, read(pdf))
+  end
+  os.remove("build/" .. name .. ".zip")
+  -- zip on macOS and Linux; tar on Windows 10 and later writes ZIP files.
+  if windows then
+    return run("cd build && tar -a -c -f " .. name .. ".zip " .. name)
+  end
+  return run("cd build && zip -q -r " .. name .. ".zip " .. name)
+end
+
+local use_verapdf, make_package = true, false
+for _, a in ipairs(arg) do
+  if a == "--no-verapdf" then
+    use_verapdf = false
+  elseif a == "--package" then
+    make_package = true
+  else
+    io.stderr:write("unknown option " .. a .. "\n")
+    os.exit(2)
+  end
+end
+
+lfs.mkdir("build")
+local ok = true
+local pdfs = {}
+
+for _, t in ipairs(templates) do
+  if build(t .. ".tex") then
+    ok = check_log(t .. ".log") and ok
+    pdfs[#pdfs + 1] = t .. ".pdf"
+  else
+    ok = false
+  end
+end
+
+for _, v in ipairs(variants) do
+  local text = read(v.from .. ".tex")
+  for _, e in ipairs(v.edits) do
+    text = replace(text, e[1], e[2])
+  end
+  local base = "build/" .. v.name
+  write(base .. ".tex", text)
+  if build(base .. ".tex", "build") then
+    ok = check_log(base .. ".log") and ok
+    pdfs[#pdfs + 1] = base .. ".pdf"
+  else
+    ok = false
+  end
+end
+
+if use_verapdf then
+  for _, pdf in ipairs(pdfs) do
+    ok = verapdf(pdf) and ok
+  end
+end
+
+if make_package then
+  ok = package({ templates[1] .. ".pdf", templates[2] .. ".pdf" }) and ok
+end
+
+if not ok then
+  print("check failed")
+  os.exit(1)
+end
+print("check passed")

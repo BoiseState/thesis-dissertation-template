@@ -248,6 +248,24 @@ A figure supports the text; it does not replace it. If you report numbers
 or results, state them in the text and use the figure to make them easier
 to see.
 
+\section{Code}
+
+Put code in a \texttt{verbatim} environment inside a figure, as in
+Figure~\ref{fig:code}, so it gets a caption and appears in the list of
+figures. The class sets it single spaced in smaller type. Screen readers
+read it line by line as code, which is why the template does not use the
+\texttt{listings} or \texttt{minted} packages: they break the PDF tagging.
+
+\begin{figure}[htbp]
+\begin{verbatim}
+int add(int a, int b)
+{
+    return a + b;
+}
+\end{verbatim}
+  \caption{A Function That Adds Two Numbers}\label{fig:code}
+\end{figure}
+
 \chapter{Tables}\label{ch:tables}
 
 \section{Table Formatting}

@@ -53,8 +53,10 @@ guide](https://tug.org/texlive/quickinstall.html) has more detail.
 
 ## 2. Get the Template
 
-Clone the repository so you can pull in fixes later, or use **Code >
-Download ZIP** on its GitHub page:
+Download `bsu-thesis-template.zip` from the newest release on the
+template's GitHub page. It has just the files you need and the sample PDFs.
+If there is no release yet, use **Code > Download ZIP** instead. Or clone
+the repository so you can pull in fixes later:
 
 ```
 git clone <repository URL> thesis
@@ -106,5 +108,4 @@ VERAPDF="docker run --rm -v $PWD:/work -w /work verapdf/cli:v1.30.4" make check
 
 ## Getting Help
 
-For formatting questions, email the Graduate Student Success Center at
-[success@boisestate.edu](mailto:success@boisestate.edu).
+For formatting questions, email the primary maintainer listed in the [README](../README.md#contributors).
