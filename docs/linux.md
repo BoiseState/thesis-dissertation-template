@@ -1,8 +1,52 @@
 # Using the Template on Linux
 
-These steps install TeX Live, get the template, and build your first PDF.
+These steps get the template, set up your computer, and build your first
+PDF.
 
-## 1. Install TeX Live
+## 1. Get the Template
+
+Download `bsu-thesis-template.zip` from the newest release on the
+template's GitHub page. It has just the files you need and the sample PDFs.
+If there is no release yet, use **Code > Download ZIP** instead. Or clone
+the repository so you can pull in fixes later:
+
+```
+git clone <repository URL> thesis
+cd thesis
+```
+
+Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
+your `.tex` file.
+
+## 2. Set Up Your Computer
+
+You can run the setup script for your distribution (Option A) or do the
+same steps yourself (Option B). Both end up in the same place.
+
+### Option A: Run the Setup Script
+
+The scripts install TeX Live, latexmk, VS Code, and the LaTeX Workshop
+extension, skipping anything you already have, then build the template to
+make sure everything works. If your distribution's TeX Live is older than
+2025, they install the current TeX Live from tug.org instead. In the
+template folder, run the one for your distribution:
+
+```
+# Ubuntu or Debian
+bash scripts/install/ubuntu.sh
+
+# Fedora
+bash scripts/install/fedora.sh
+```
+
+They use `sudo`, so they ask for your password. Add `--verapdf` to also
+install veraPDF for checking accessibility, or `--no-editor` to skip VS
+Code. When it finishes, open a new terminal so it picks up the new PATH,
+then skip to step 3. On other distributions, use Option B.
+
+### Option B: Set Up by Hand
+
+#### Install TeX Live
 
 The class needs TeX Live 2025 or later, because older versions cannot build
 the tagged PDF that the accessibility rules require. Distribution packages
@@ -51,22 +95,7 @@ If the installer made a directory for a different year, use that year in
 place of `$(date +%Y)`. The [TeX Live quick install
 guide](https://tug.org/texlive/quickinstall.html) has more detail.
 
-## 2. Get the Template
-
-Download `bsu-thesis-template.zip` from the newest release on the
-template's GitHub page. It has just the files you need and the sample PDFs.
-If there is no release yet, use **Code > Download ZIP** instead. Or clone
-the repository so you can pull in fixes later:
-
-```
-git clone <repository URL> thesis
-cd thesis
-```
-
-Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
-your `.tex` file.
-
-## 3. Pick an Editor
+#### Pick an Editor
 
 Any editor works, since `make` does the build. [Visual Studio
 Code](https://code.visualstudio.com) with the LaTeX Workshop extension,
@@ -74,7 +103,7 @@ Code](https://code.visualstudio.com) with the LaTeX Workshop extension,
 with VimTeX all work well. In TeXstudio or Kile, set the build to
 **Latexmk** so it reads `latexmkrc`.
 
-## 4. Build
+## 3. Build
 
 ```
 make
@@ -87,7 +116,7 @@ are faster.
 If you see `Missing \DocumentMetadata`, the first line of your `.tex` file
 was removed. Put it back, it is what makes the PDF accessible.
 
-## 5. Check Accessibility (Optional)
+## 4. Check Accessibility (Optional)
 
 The template is set up to pass PDF/UA-2, but your own figures and tables
 need alt text and header rows (see the template's Figures and Tables

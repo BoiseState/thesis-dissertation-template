@@ -1,0 +1,51 @@
+name: install-scripts
+
+# Run each setup script on a fresh machine, then build and check the
+# templates with what it installed. Installing TeX Live is slow, so this
+# runs only when the scripts change or when started by hand.
+on:
+  push:
+    branches: [master]
+    paths: ["scripts/install/**", ".github/workflows/install-scripts.yml"]
+  pull_request:
+    paths: ["scripts/install/**", ".github/workflows/install-scripts.yml"]
+  workflow_dispatch:
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/install/ubuntu.sh --no-editor --verapdf
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/install/fedora.sh --no-editor --verapdf
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/install/mac.sh --no-editor --verapdf
+      - run: echo /Library/TeX/texbin >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/install/windows.ps1 -NoEditor -VeraPDF
+        shell: pwsh
+      # Later steps do not see PATH changes made in the registry.
+      - shell: pwsh
+        run: |
+          (Get-ChildItem C:\texlive\*\bin\windows | Select-Object -Last 1).FullName >> $env:GITHUB_PATH
+          "$env:LOCALAPPDATA\verapdf" >> $env:GITHUB_PATH
+      - run: texlua scripts/check.lua

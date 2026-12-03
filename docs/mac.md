@@ -1,9 +1,47 @@
 # Using the Template on a Mac
 
-These steps install TeX, get the template, and build your first PDF. Plan on
-about 30 minutes, most of it waiting for the download.
+These steps get the template, set up your Mac, and build your first PDF.
+Plan on about 30 minutes, most of it waiting for the download.
 
-## 1. Install TeX
+## 1. Get the Template
+
+Download `bsu-thesis-template.zip` from the newest release on the
+template's GitHub page. It has just the files you need and the sample PDFs.
+If there is no release yet, use **Code > Download ZIP** instead. Unzip it,
+or clone the repository with git so you can pull in fixes later:
+
+```
+git clone <repository URL> thesis
+cd thesis
+```
+
+Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
+your `.tex` file.
+
+## 2. Set Up Your Mac
+
+You can run the setup script (Option A) or do the same steps yourself
+(Option B). Both end up in the same place.
+
+### Option A: Run the Setup Script
+
+The script installs Homebrew, MacTeX, VS Code, and the LaTeX Workshop
+extension, skipping anything you already have, then builds the template to
+make sure everything works. Open Terminal in the template folder (drag the
+folder onto the Terminal icon in the Dock) and run:
+
+```
+bash scripts/install/mac.sh
+```
+
+It asks for your password to install Homebrew and MacTeX. Add `--verapdf`
+to also install veraPDF for checking accessibility, or `--no-editor` to skip
+VS Code. When it finishes, open a new Terminal window so it picks up the new
+PATH, then skip to step 3.
+
+### Option B: Set Up by Hand
+
+#### Install TeX
 
 The class needs TeX Live 2025 or later, because older versions cannot build
 the tagged PDF that the accessibility rules require.
@@ -27,22 +65,7 @@ The first line of the `lualatex` output should say `TeX Live 2025` or later.
 If you installed MacTeX a while ago, update it with **TeX Live Utility** or
 `sudo tlmgr update --self --all`.
 
-## 2. Get the Template
-
-Download `bsu-thesis-template.zip` from the newest release on the
-template's GitHub page. It has just the files you need and the sample PDFs.
-If there is no release yet, use **Code > Download ZIP** instead. Unzip it,
-or clone the repository with git so you can pull in fixes later:
-
-```
-git clone <repository URL> thesis
-cd thesis
-```
-
-Keep `bsu-cs.cls`, `latexmkrc`, and `references.bib` in the same folder as
-your `.tex` file.
-
-## 3. Pick an Editor
+#### Pick an Editor
 
 - **TeXShop** comes with MacTeX. The templates start with
   `% !TEX TS-program = lualatex`, so TeXShop picks LuaLaTeX on its own. Run
@@ -51,7 +74,7 @@ your `.tex` file.
   Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
   extension builds with latexmk by default, which handles BibTeX for you.
 
-## 4. Build
+## 3. Build
 
 In Terminal, in the template folder:
 
@@ -67,7 +90,7 @@ are faster. If `make` is missing, run `xcode-select --install` or just run
 If you see `Missing \DocumentMetadata`, the first line of your `.tex` file
 was removed. Put it back, it is what makes the PDF accessible.
 
-## 5. Check Accessibility (Optional)
+## 4. Check Accessibility (Optional)
 
 The template is set up to pass PDF/UA-2, but your own figures and tables
 need alt text and header rows (see the template's Figures and Tables

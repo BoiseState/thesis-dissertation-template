@@ -21,6 +21,12 @@ Section 508 and the ADA Title II rule rely on.
 Step-by-step setup for [Windows](docs/windows.md), [Mac](docs/mac.md),
 [Linux](docs/linux.md), and [Overleaf](docs/overleaf.md).
 
+Setup scripts in `scripts/install/` install TeX Live, VS Code, and LaTeX
+Workshop on Windows (`windows.ps1`), macOS (`mac.sh`), Ubuntu or Debian
+(`ubuntu.sh`), and Fedora (`fedora.sh`). The guides explain how to run them
+or do the same steps by hand. CI tests each script on a fresh machine
+whenever the scripts change.
+
 ## Building
 
 The class needs LuaLaTeX and a TeX Live from 2025 or later, because older
@@ -101,8 +107,7 @@ and the sample PDFs). Every CI run also keeps that ZIP as a download.
   instructions](https://www.boisestate.edu/graduatecollege-success/thesis-and-dissertation/template-and-formatting/)
 - [ScholarWorks](https://scholarworks.boisestate.edu/td/) collection of
   finished theses and dissertations
-- For formatting help, email the Graduate Student Success Center at
-  [success@boisestate.edu](mailto:success@boisestate.edu).
+- For formatting help, email the primary maintainer listed in the [Contributors](#contributors) section.
 
 ## Contributors
 

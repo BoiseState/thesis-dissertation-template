@@ -49,6 +49,7 @@ local variants = {
 
 -- Files a student needs, for the release ZIP.
 local student_files = {
+  "README.md",
   "bsu-cs.cls",
   "bsu-thesis-dissertation-template.tex",
   "bsu-proposal.tex",
@@ -59,6 +60,11 @@ local student_files = {
   "docs/mac.md",
   "docs/linux.md",
   "docs/overleaf.md",
+  "scripts/install/common.sh",
+  "scripts/install/mac.sh",
+  "scripts/install/ubuntu.sh",
+  "scripts/install/fedora.sh",
+  "scripts/install/windows.ps1",
 }
 
 -- Log lines that mean the PDF is wrong or less accessible even though it
@@ -142,7 +148,8 @@ end
 local function package(pdfs)
   local name = "bsu-thesis-template"
   local dir = "build/" .. name
-  for _, d in ipairs({ dir, dir .. "/figures", dir .. "/docs" }) do
+  for _, d in ipairs({ dir, dir .. "/figures", dir .. "/docs",
+                       dir .. "/scripts", dir .. "/scripts/install" }) do
     lfs.mkdir(d)
   end
   for _, file in ipairs(student_files) do
