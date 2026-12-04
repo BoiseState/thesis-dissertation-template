@@ -4,11 +4,11 @@ Run everything from the template folder (the one with `bsu-cs.cls`).
 
 ## check.lua - Build and Check
 
-Lints the LaTeX sources with chktex, builds both templates plus variants
-with other class options, fails on any warning in the build logs (including
-overfull and underfull boxes), and validates every PDF against PDF/UA-2 with
-veraPDF. It runs on Windows, macOS, and Linux,
-since `texlua` comes with TeX Live.
+Runs the class's l3build regression tests (`testfiles/`), lints the LaTeX
+sources with chktex, builds both templates plus variants with other class
+options, fails on any warning in the build logs (including overfull and
+underfull boxes), and validates every PDF against PDF/UA-2 with veraPDF. It
+runs on Windows, macOS, and Linux, since `texlua` comes with TeX Live.
 
 ```
 texlua scripts/check.lua

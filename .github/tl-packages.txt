@@ -35,6 +35,7 @@ tex-ini-files
 amsmath
 natbib
 lua-ul
+l3build
 bigintcalc
 bitset
 bookmark

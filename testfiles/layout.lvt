@@ -1,0 +1,34 @@
+\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
+\input{regression-test}
+\documentclass{bsu-cs}
+\begin{document}
+\START
+\makeatletter
+
+\TEST{Page and margins (Word: mirror margins, inside 1.5in, others 1in)}{
+  \TYPE{paper: \the\paperwidth\space x \the\paperheight}
+  \TYPE{inside: \the\dimexpr 1in+\oddsidemargin\relax}
+  \TYPE{outside: \the\dimexpr\paperwidth-1in-\oddsidemargin-\textwidth\relax}
+  \TYPE{top of body: \the\dimexpr 1in+\topmargin+\headheight+\headsep\relax}
+  \TYPE{bottom: \the\dimexpr\paperheight-1in-\topmargin-\headheight-\headsep-\textheight\relax}
+  \TYPE{even inside: \the\dimexpr\paperwidth-1in-\evensidemargin-\textwidth\relax}
+}
+
+\TEST{Spacing (Word: double spaced, 0.5in first-line indent)}{
+  \TYPE{baselinestretch: \baselinestretch}
+  \TYPE{parindent: \the\parindent}
+  \TYPE{font size: \f@size}
+}
+
+\TEST{Heading drop (capitals 2in from the top)}{
+  \TYPE{headdrop: \the\bsu@headdrop}
+}
+
+\TEST{Citations (Chicago author-date: (Author 2011; Doe 1903))}{
+  \TYPE{open: \NAT@open; close: \NAT@close; sep: \NAT@sep;
+    style: \NAT@cmt; aysep: [\NAT@aysep]; yysep: \NAT@yrsep}
+  \TYPE{bibhang: \the\bibhang; bibsep: \the\bibsep}
+}
+
+\END
+\end{document}

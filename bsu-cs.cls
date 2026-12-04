@@ -31,6 +31,14 @@
 \newcommand\bsu@doctype{thesis}
 \newif\ifbsu@proposal
 \newcommand\bsu@sides{twoside}
+\ExplSyntaxOn
+\cs_new_protected:Npn \bsu@unknownoption
+  {
+    \ClassError { bsu-cs } { Unknown~option~`\l_keys_key_str' }
+      { The~options~are~thesis,~dissertation,~project,~proposal,~twoside,~ % chktex 39 (expl3 spacing)
+        and~oneside. }
+  }
+\ExplSyntaxOff
 \DeclareKeys{
   thesis.code = \renewcommand\bsu@doctype{thesis},
   dissertation.code = \renewcommand\bsu@doctype{dissertation},
@@ -38,10 +46,7 @@
   proposal.code = \bsu@proposaltrue,
   twoside.code = \renewcommand\bsu@sides{twoside},
   oneside.code = \renewcommand\bsu@sides{oneside},
-  unknown.code =
-    \ClassError{bsu-cs}{Unknown option `\CurrentOption'}
-      {The options are thesis, dissertation, project, proposal, twoside,
-       and oneside.},
+  unknown.code = \bsu@unknownoption,
 }
 \ProcessKeyOptions
 

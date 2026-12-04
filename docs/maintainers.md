@@ -38,6 +38,7 @@ send students there.
 | `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
 | `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). |
 | `scripts/check.lua` | Builds and checks everything. See [Checks](#checks). |
+| `build.lua`, `testfiles/` | l3build regression tests for the class. See [Regression Tests](#regression-tests). |
 | `scripts/install/` | Setup scripts for student computers. See [Setup Scripts](#setup-scripts). |
 | `.githooks/pre-push` | Runs the check before every push. |
 | `.github/workflows/` | CI: `check.yml`, `install-scripts.yml`, `release.yml`. |
@@ -115,7 +116,8 @@ because they depend on how TeX places the first line of a page:
 - `\vspace*{65pt}` on the title page puts the title 2.25 in from the top.
 
 If you change the font, spacing, or `geometry` settings, measure again: the
-top of the capitals should be at 144 pt (2 in) and 162 pt (2.25 in).
+top of the capitals should be at 144 pt (2 in) and 162 pt (2.25 in). The
+layout test pins the heading drop, so update it with `l3build save layout`.
 
 ## Checks
 
@@ -123,12 +125,13 @@ top of the capitals should be at 144 pt (2 in) and 162 pt (2.25 in).
 texlua scripts/check.lua
 ```
 
-This lints the class, the samples, and the figure source with chktex,
-builds both samples and three variants with other class options
-(`dissertation,oneside`, `project` with a Creative Commons license, and
-`dissertation,proposal`), fails on any warning in the final build logs, and
-validates every PDF with veraPDF against PDF/UA-2. The variants are defined at the top of
-`check.lua`. Add one there when you add a class option.
+This runs the class's regression tests, lints the class, the samples, and
+the figure source with chktex, builds both samples and three variants with
+other class options (`dissertation,oneside`, `project` with a Creative
+Commons license, and `dissertation,proposal`), fails on any warning in the
+final build logs, and validates every PDF with veraPDF against PDF/UA-2. The
+variants are defined at the top of `check.lua`. Add one there when you add a
+class option.
 
 - `--no-verapdf` skips veraPDF.
 - `--reports` saves two veraPDF HTML reports per PDF in `build/verapdf`:
@@ -140,6 +143,25 @@ validates every PDF with veraPDF against PDF/UA-2. The variants are defined at t
   Its contents are the `student_files` list in `check.lua`.
 - `VERAPDF` overrides the veraPDF command, for example
   `VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4"`.
+
+### Regression Tests
+
+`testfiles/*.lvt` are [l3build](https://ctan.org/pkg/l3build) tests. Each
+one prints values the class sets, and `l3build check` compares the output
+with the saved `.tlg` file next to it:
+
+- `layout.lvt`: margins, spacing, indent, font size, the heading drop, and
+  the citation punctuation and reference list layout.
+- `numberword.lvt`: chapter numbers in words and the chapter prefix.
+- `options.lvt`: what each class option does, the PDF title option, the
+  missing-information warnings, and the unknown-option error.
+
+The tests print values rather than whole pages, so they do not break when
+TeX Live changes how it lays out boxes. When a test fails, the difference
+is in `build/l3build/test/NAME.luatex.diff`. If the change is intended (say
+the Graduate College changes a margin), run `l3build save NAME` and commit
+the new `.tlg`. Add a test, or a `\TEST` to an existing one, when you add
+an option or a value that has to match the Word template.
 
 ### Zero Warnings
 

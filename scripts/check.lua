@@ -13,7 +13,8 @@
 -- in the profile, passed or failed). In GitHub Actions the check also adds a table of the
 -- veraPDF results to the run's summary page.
 --
--- It lints the LaTeX sources with chktex (settings in .chktexrc) and fails
+-- It runs the class's regression tests (l3build check, tests in testfiles/),
+-- lints the LaTeX sources with chktex (settings in .chktexrc), and fails
 -- on any warning in the build logs, so the build stays at zero warnings.
 --
 -- Besides the two templates, it builds variants with other class options
@@ -309,6 +310,12 @@ end
 
 lfs.mkdir("build")
 local ok = lint()
+-- The student ZIP has no tests, so skip them there.
+if lfs.attributes("build.lua") and not run("l3build check") then
+  print("l3build check failed. The differences are in build/l3build/test/*.diff."
+    .. " If a change is intended, run l3build save NAME to accept it.")
+  ok = false
+end
 local pdfs = {}
 
 for _, t in ipairs(templates) do
