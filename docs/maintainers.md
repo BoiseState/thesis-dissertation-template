@@ -8,54 +8,22 @@ explains how the class works, how it is checked, and how to release it.
 
 ## After the Merge: One-Time Setup
 
-Do these once in the upstream repository.
+1. **Run the workflows once.** In the Actions tab, run **check** and
+   **install-scripts** with **Run workflow**. install-scripts takes 30 to 60
+   minutes. The README badges show "no status" until each one has run.
+2. **Cut the first release** with `texlua scripts/release.lua` (see
+   [Releasing](#releasing)). The README's sample links work after that.
+3. **Turn on the pre-push hook** in your clone:
+   `git config core.hooksPath .githooks`.
+4. **Tell the Graduate College.** Their formatting page links here.
+   Students now need TeX Live 2025 or later, and Overleaf users must set
+   the compiler to LuaLaTeX.
+5. **Optional: protect master.** In **Settings > Branches**, require the
+   `check` jobs to pass before merging.
 
-1. **Check that Actions runs.** Actions is on and allows all actions as of
-   December 2026, so the workflows in `.github/workflows` run without
-   changes. They use `actions/checkout`, `actions/upload-artifact`,
-   `TeX-Live/setup-texlive-action`, and the `verapdf/cli` Docker image. If
-   the organization ever restricts actions, allow those.
-2. **Run the workflows by hand once.** In the Actions tab, run **check** and
-   **install-scripts** with **Run workflow** to confirm both pass in the
-   upstream repository. install-scripts installs all of TeX Live on four
-   machines, so it takes 30 to 60 minutes.
-3. **Let the release workflow publish.** `release.yml` asks for
-   `contents: write` so it can create releases. If the organization caps
-   workflow permissions and the first release fails with a 403 error, go to
-   **Settings > Actions > General > Workflow permissions** and choose
-   **Read and write permissions**.
-4. **Protect master (optional).** In **Settings > Branches**, require the
-   status checks `check (ubuntu-latest)`, `check (macos-latest)`, and
-   `check (windows-latest)` before merging pull requests.
-5. **Fill in the clone URL.** `docs/mac.md` and `docs/linux.md` say
-   `git clone <repository URL> thesis`. Replace the placeholder with
-   `https://github.com/BoiseState/thesis-dissertation-template.git`.
-6. **Let the release script find the default branch.**
-   `scripts/release.lua` reads origin's default branch from
-   `refs/remotes/origin/HEAD`. If a clone does not have it, run
-   `git remote set-head origin --auto` once.
-7. **Cut the first release.** See [Releasing](#releasing). Until there is a
-   release, the setup guides tell students to use **Code > Download ZIP**.
-8. **Check the badges and sample links.** The README's badges and Samples
-   links are relative (`../../actions/...`, `../../releases/...`), so they
-   follow whichever repository shows the README and need no edit after the
-   merge. Badges show "no status" until each workflow runs once, and the
-   sample links work after the first release. The student ZIP's README
-   gets absolute links for the repository that built it (`check.lua`
-   rewrites them using `GITHUB_REPOSITORY`).
-9. **Update the contacts.** The README's Contributors section names the
-   primary maintainer, and the setup guides and the sample's Getting Help
-   section point students there. Keep that name and email current.
-10. **Tell the Graduate College.** Their formatting page links to this
-   repository. Students now need LuaLaTeX and TeX Live 2025 or later, and
-   Overleaf users must change the compiler, so their instructions may need
-   a note.
-11. **Turn on the pre-push hook in your clone** (every maintainer, once per
-    clone):
-
-    ```
-    git config core.hooksPath .githooks
-    ```
+Keep the primary maintainer's name and email in the README's Contributors
+section current. The setup guides and the sample's Getting Help section
+send students there.
 
 ## What Is in the Repository
 
@@ -260,9 +228,12 @@ changes, or by hand. Each job downloads all of TeX Live, so expect 30 to
 
 ### release.yml
 
-Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full check and publishes a
-GitHub Release with the student ZIP, both sample PDFs, and
-`verapdf-reports.zip`.
+Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full
+check and publishes a GitHub Release with the student ZIP, both sample PDFs,
+and `verapdf-reports.zip`. It asks for `contents: write`. If the
+organization caps workflow permissions and the release fails with a 403,
+set **Settings > Actions > General > Workflow permissions** to **Read and
+write permissions**.
 
 ## Releasing
 
@@ -286,6 +257,12 @@ release on the same day gets a number after the date (`2026.12.03.2`).
    Samples links use GitHub's `releases/latest/download/<file>` URLs, so
    they pick up the new release on their own as long as the asset names in
    `release.yml` stay the same.
+
+The README's badges and Samples links are relative (`../../actions/...`,
+`../../releases/...`), so they point at whichever repository shows the
+README. When CI builds the student ZIP, `check.lua` makes them absolute for
+that repository. If `release.lua` cannot find the default branch, run
+`git remote set-head origin --auto` once in that clone.
 
 ## Setup Scripts
 

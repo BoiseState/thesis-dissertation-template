@@ -11,7 +11,7 @@ If there is no release yet, use **Code > Download ZIP** instead. Or clone
 the repository so you can pull in fixes later:
 
 ```
-git clone <repository URL> thesis
+git clone https://github.com/BoiseState/thesis-dissertation-template.git thesis
 cd thesis
 ```
 
