@@ -141,13 +141,24 @@ local function build(tex, outdir)
   return run(cmd .. " " .. native(tex))
 end
 
+-- A package newer than the LaTeX kernel installed with it gives this
+-- warning. It means the system's TeX Live packages are out of step (as in
+-- some Fedora releases), not that the template is wrong, so note it and go
+-- on.
+local skew_warning = "LaTeX Warning: You have requested release"
+
 local function check_log(log)
   local ok = true
   for line in read(log):gmatch("[^\n]+") do
-    for _, pattern in ipairs(log_problems) do
-      if line:find(pattern) then
-        print(log .. ": " .. line)
-        ok = false
+    if line:find(skew_warning, 1, true) then
+      print(log .. ": note: TeX Live's packages are newer than its LaTeX"
+        .. " kernel; update TeX Live to clear this (" .. line .. ")")
+    else
+      for _, pattern in ipairs(log_problems) do
+        if line:find(pattern) then
+          print(log .. ": " .. line)
+          ok = false
+        end
       end
     end
   end

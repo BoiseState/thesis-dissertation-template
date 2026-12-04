@@ -190,6 +190,15 @@ Suppress a warning only when it is wrong, and say why next to it:
   hyphenation as in Word, so loose lines there depend on what students type
   and are not a class bug.
 
+- The one log warning the check lets through is LaTeX's "You have
+  requested release ... but only release ... is available". It means the
+  system's TeX Live has packages newer than its LaTeX kernel (Fedora's
+  TeX Live 2026 does this), which a student cannot fix in the template. The
+  check prints a note instead.
+- `.chktexrc` clears the extra rules some systems add to chktex (Ubuntu
+  adds one that flags the code environment), so lint results match
+  everywhere.
+
 LaTeX Workshop runs chktex while you type if you turn on
 `latex-workshop.linting.chktex.enabled`, and it reads the same
 `.chktexrc`.
