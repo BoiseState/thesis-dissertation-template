@@ -248,6 +248,11 @@ what the script installed. It runs when anything in `scripts/install/`
 changes, or by hand. Each job downloads all of TeX Live, so expect 30 to
 60 minutes.
 
+GitHub's Ubuntu runners download packages from Azure's Ubuntu mirror, which
+is sometimes slow enough to run past the timeout. Before the Ubuntu job
+installs anything, `.github/apt-mirror.sh` times a few mirrors and lists
+the fastest first. The job log shows the speeds it measured.
+
 ### release.yml
 
 Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full

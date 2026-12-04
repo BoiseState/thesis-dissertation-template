@@ -6,9 +6,15 @@ name: install-scripts
 on:
   push:
     branches: [master]
-    paths: ["scripts/install/**", ".github/workflows/install-scripts.yml"]
+    paths:
+      - "scripts/install/**"
+      - ".github/workflows/install-scripts.yml"
+      - ".github/apt-mirror.sh"
   pull_request:
-    paths: ["scripts/install/**", ".github/workflows/install-scripts.yml"]
+    paths:
+      - "scripts/install/**"
+      - ".github/workflows/install-scripts.yml"
+      - ".github/apt-mirror.sh"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +31,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
+      # The runner's Azure mirror is sometimes slow enough to time out.
+      - run: bash .github/apt-mirror.sh
       - run: bash scripts/install/ubuntu.sh --no-editor --verapdf
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: texlua scripts/check.lua
