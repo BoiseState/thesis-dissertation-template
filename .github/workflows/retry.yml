@@ -1,0 +1,52 @@
+name: retry
+
+# GitHub sometimes has no macOS runner free. The job then waits about 15
+# minutes, gets cancelled before running a step, and the whole run shows as
+# failed. When that happens, rerun the jobs that failed (up to 2 more
+# tries). Real failures, and runs cancelled by a newer push, are left alone.
+on:
+  workflow_run:
+    workflows: [check, install-scripts, release]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 3 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      REF: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - run: |
+          # A rerun of an old commit would cancel the run for a newer one.
+          latest="$(gh api "repos/$REPO/commits/$REF" --jq .sha)"
+          if [ "$latest" != "$SHA" ]; then
+            echo "$REF has moved on from $SHA, so leave this run alone."
+            exit 0
+          fi
+          stranded=""
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" \
+              --jq '.jobs[] | select(.conclusion == "cancelled" or .conclusion == "failure") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' \
+                | grep -q 'not acquired by Runner'; then
+              stranded="$stranded $job"
+            fi
+          done
+          if [ -z "$stranded" ]; then
+            echo "No job was stuck waiting for a runner, so there is nothing to retry."
+            exit 0
+          fi
+          echo "Jobs$stranded never got a runner. Rerunning the failed jobs."
+          gh run rerun "$RUN" --failed -R "$REPO"

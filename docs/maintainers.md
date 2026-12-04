@@ -253,6 +253,15 @@ is sometimes slow enough to run past the timeout. Before the Ubuntu job
 installs anything, `.github/apt-mirror.sh` times a few mirrors and lists
 the fastest first. The job log shows the speeds it measured.
 
+### retry.yml
+
+GitHub sometimes has no macOS runner free. The job waits about 15 minutes,
+gets cancelled without running a step, and the run shows as failed. When a
+check, install-scripts, or release run fails that way, `retry.yml` reruns
+its failed jobs, up to 2 more times. It leaves real failures alone, and
+skips a run whose branch has newer commits (a rerun would cancel the newer
+run). If all three tries find no runner, rerun the job by hand later.
+
 ### release.yml
 
 Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full
