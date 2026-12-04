@@ -42,5 +42,6 @@ if [ -z "$sorted" ]; then
   echo "No mirror answered, so apt keeps its own mirrors."
   exit 0
 fi
-printf '%s\n' "$sorted" | sudo tee "$list" > /dev/null
+# apt shuffles mirrors that have no priority, so number them in order.
+printf '%s\n' "$sorted" | awk '{print $0 "\tpriority:" NR}' | sudo tee "$list" > /dev/null
 echo "apt now uses $(printf '%s\n' "$sorted" | head -n 1) first."
