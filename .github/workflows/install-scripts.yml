@@ -1,0 +1,71 @@
+name: install-scripts
+
+# Run each setup script on a fresh machine, then build and check the
+# templates with what it installed. Installing TeX Live is slow, so this
+# runs only when the scripts change or when started by hand.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "scripts/install/**"
+      - ".github/workflows/install-scripts.yml"
+      - ".github/apt-mirror.sh"
+  pull_request:
+    paths:
+      - "scripts/install/**"
+      - ".github/workflows/install-scripts.yml"
+      - ".github/apt-mirror.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      # The runner's Azure mirror is sometimes slow enough to time out.
+      - run: bash .github/apt-mirror.sh
+      - run: bash scripts/install/ubuntu.sh --no-editor --verapdf
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  fedora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/install/fedora.sh --no-editor --verapdf
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/install/mac.sh --no-editor --verapdf
+      - run: echo /Library/TeX/texbin >> "$GITHUB_PATH"
+      - run: texlua scripts/check.lua
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/install/windows.ps1 -NoEditor -VeraPDF
+        shell: pwsh
+      # Later steps do not see PATH changes made in the registry.
+      - shell: pwsh
+        run: |
+          (Get-ChildItem C:\texlive\*\bin\windows | Select-Object -Last 1).FullName >> $env:GITHUB_PATH
+          "$env:LOCALAPPDATA\verapdf" >> $env:GITHUB_PATH
+      - run: texlua scripts/check.lua

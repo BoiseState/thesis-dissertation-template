@@ -1,0 +1,73 @@
+# TeX Live packages CI installs (with setup-texlive-action) to build the
+# templates. Found from the files the build reads (the .fls files), plus the
+# engines, latexmk, BibTeX, and the fonts the class loads by name.
+
+latex-bin
+luatex
+luahbtex
+latexmk
+bibtex
+
+# Fonts
+cm
+lm
+lm-math
+tex-gyre
+tex-gyre-math
+
+# LaTeX kernel and tagging
+latex
+latexconfig
+latex-lab
+l3kernel
+l3packages
+pdfmanagement
+tagpdf
+luamml
+lualatex-math
+lualibs
+luaotfload
+lua-uni-algos
+unicode-data
+tex-ini-files
+
+# Packages the class and templates load
+amsmath
+natbib
+lua-ul
+l3build
+bigintcalc
+bitset
+bookmark
+booktabs
+epstopdf-pkg
+etoolbox
+fancyhdr
+fontspec
+geometry
+gettitlestring
+graphics
+graphics-cfg
+graphics-def
+hycolor
+hyperref
+iftex
+infwarerr
+intcalc
+kvdefinekeys
+kvoptions
+kvsetkeys
+ltxcmds
+mptopdf
+pdfescape
+pdflscape
+pdftex
+pdftexcmds
+refcount
+setspace
+stringenc
+tools
+unicode-math
+url
+xcolor
+chktex

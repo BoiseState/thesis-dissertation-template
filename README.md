@@ -1,37 +1,156 @@
-## Description
+# Boise State Thesis and Dissertation Template
 
-Customized style class file and template for Computer Science Masters thesis/project or PhD dissertation reports and proposals. Approved by the Graduate College at Boise State University.
+[![check](../../actions/workflows/check.yml/badge.svg)](../../actions/workflows/check.yml)
+[![install-scripts](../../actions/workflows/install-scripts.yml/badge.svg)](../../actions/workflows/install-scripts.yml)
+[![release](../../actions/workflows/release.yml/badge.svg)](../../actions/workflows/release.yml)
 
+LaTeX class and templates for a Boise State thesis, dissertation, project
+report, or proposal. The class follows the Graduate College's Word template
+(`docs/Boise State Dissertation and Thesis Template.dotm`) and builds a
+tagged PDF that passes PDF/UA-2, the accessibility standard for PDFs that
+Section 508 and the ADA Title II rule rely on.
 
-## How to use
+## Samples
 
-#### 1. Pick a LaTeX editor.
-- The next section lists some options.
-#### 2. Select the correct template for your task.
-- For writing a thesis, dissertation, or project *report*, use`bsu-thesis-dissertation-template.tex`.
-- For writing a thesis, dissertation, or project *proposal*, use `bsu-proposal.tex`.
-#### 3. Leave `bsu-cs.cls` (the LaTeX style file) in the same folder as your `.tex` document file.
-#### 4. You may want to create a copy of the template to preserve it while working on your document. 
-- One LaTeX convention is to name your main working document `main.tex`.
+From the latest release:
 
+- [Thesis and dissertation sample (PDF)](../../releases/latest/download/bsu-thesis-dissertation-template.pdf)
+- [Proposal sample (PDF)](../../releases/latest/download/bsu-proposal.pdf)
+- [Student download (ZIP)](../../releases/latest/download/bsu-thesis-template.zip): the files you need
+  to write, the setup guides, and the setup scripts
+- [Accessibility reports (ZIP)](../../releases/latest/download/verapdf-reports.zip): veraPDF summary
+  and verbose reports for the samples
 
-## LaTeX editors
+These links always point at the newest release of whichever repository
+you are viewing, so they stay current without editing this file.
 
-- You can upload these files to [Overleaf](https://www.overleaf.com/) to use web-based LaTeX.
-- On Linux, you can use [kile](https://kile.sourceforge.io/) for a nice GUI for LaTeX. For the command line, use `pdflatex` to generate PDF properly from LaTeX document.
-- On Windows, you can get the [MikTEX](miktex.org) package and use the style files provided here.
-- On Mac, [TeXShop](https://pages.uoregon.edu/koch/texshop/obtaining.html) is one option.
+## Files
 
+- `bsu-thesis-dissertation-template.tex` - Start here for a thesis,
+  dissertation, or project report. It also explains the formatting rules.
+- `bsu-proposal.tex` - Start here for a proposal.
+- `bsu-cs.cls` - The class. Keep it in the same folder as your `.tex` file.
+- `references.bib` - Example bibliography.
+- `bsu-chicago.bst` - Author-date reference style that matches the Word
+  template.
+- `latexmkrc` - Tells `latexmk` and Overleaf to build with LuaLaTeX.
+- `scripts/check.lua` - Builds and checks everything (see Checking).
 
-## Notes
+## Getting Started
 
-- The `bsu-thesis-dissertation-template.pdf` and `bsu-template.pdf` files show finished/rendered PDF version of their respective template LaTeX (`.tex`) files.
+Step-by-step setup for [Windows](docs/windows.md), [Mac](docs/mac.md),
+[Linux](docs/linux.md), and [Overleaf](docs/overleaf.md).
+
+Setup scripts in `scripts/install/` install TeX Live, VS Code, and LaTeX
+Workshop on Windows (`windows.ps1`), macOS (`mac.sh`), Ubuntu or Debian
+(`ubuntu.sh`), and Fedora (`fedora.sh`). The guides explain how to run them
+or do the same steps by hand. CI tests each script on a fresh machine
+whenever the scripts change.
+
+## Building
+
+The class needs LuaLaTeX and a TeX Live from 2025 or later, because older
+versions cannot tag the PDF. Each guide covers installing it and building
+on that platform:
+
+- [Windows](docs/windows.md#3-build): `latexmk bsu-thesis-dissertation-template.tex`
+- [Mac](docs/mac.md#3-build) and [Linux](docs/linux.md#3-build): `make`
+- [Overleaf](docs/overleaf.md#2-set-the-compiler): set Menu > Compiler to
+  LuaLaTeX, then Recompile
+
+## Class Options
+
+```latex
+\documentclass[thesis]{bsu-cs}           % default
+\documentclass[dissertation]{bsu-cs}
+\documentclass[project]{bsu-cs}          % project report
+\documentclass[thesis,proposal]{bsu-cs}  % proposal
+```
+
+Add `oneside` for a 1.5 inch left margin on every page instead of mirrored
+margins.
+Any other option stops the build with an error, so a typo is caught.
+
+## Keeping It Accessible
+
+The class handles headings, bookmarks, the table of contents, page numbers,
+and PDF tagging. You still need to:
+
+- Give every image alt text with `\includegraphics[alt={...}]{file}`. The
+  build stops if you forget. Use `artifact` instead of `alt` for purely
+  decorative images.
+- Give every table a header row. The templates mark the first row as the
+  header with `\tagpdfsetup{table/header-rows={1}}`.
+- Put code in a `code` environment, which makes a captioned figure:
+  `\begin{code}{Caption}` ... `\end{code}`. The `listings` and `minted`
+  packages break tagging.
+- Check a package on the [tagging status
+  list](https://latex3.github.io/tagging-project/tagging-status/) before you
+  add it. Some common ones (caption, listings, titlesec, tocloft, float,
+  subcaption, multirow) currently break tagging.
+
+More reading:
+
+- [Creating accessible PDFs on Overleaf](https://docs.overleaf.com/writing-and-editing/creating-accessible-pdfs)
+- [Accessible mathematical content in PDF](https://pdfa.org/event/webinar-accessible-mathematical-content-in-pdf/)
+
+## Checking
+
+```
+texlua scripts/check.lua
+```
+
+This runs the class's regression tests with l3build, lints the LaTeX sources
+with chktex, builds both templates plus variants with other class options,
+fails on any warning in the build logs (including overfull and underfull
+boxes), and validates every PDF against PDF/UA-2 with
+[veraPDF](https://verapdf.org). It runs on Windows, macOS, and Linux, since
+`texlua` comes with TeX Live. `make check` runs the same thing. Install
+veraPDF first (`brew install verapdf` on a Mac), or add `--no-verapdf` to
+skip it.
+
+The pre-push hook runs the check. Turn it on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+CI runs the check on Linux, macOS, and Windows for every push and pull
+request, and every Monday to catch TeX Live updates, plus once on TeX Live
+2025, the oldest version supported. Linux and macOS validate every PDF with
+veraPDF. Windows runners have no veraPDF, so
+Windows only builds and checks the logs.
+
+Each check run's summary page shows a table of the veraPDF results and
+links a download of two HTML reports per PDF: a summary (pass or fail,
+counts, and any failed rules) and a verbose report (every rule, passed or
+failed). Run `texlua scripts/check.lua --reports` to write the same reports
+to `build/verapdf`.
+
+## Releases
+
+Releases are named by date, like `2026.12.03`. Run `texlua
+scripts/release.lua` (add `--dry-run` to preview) to stamp the date in the
+class, check everything, and push a tag. The tag publishes a GitHub Release
+with `bsu-thesis-template.zip` (just the files a student needs, the setup
+guides, and the sample PDFs) and `verapdf-reports.zip` (the accessibility
+reports for that release). Every CI run also keeps that ZIP as a download.
+The links under Samples point at the newest release's files by name, so keep
+those file names the same.
+
+## Maintaining
+
+The [maintainer guide](docs/maintainers.md) explains how the class works,
+the checks and CI, how to release, and the one-time setup the upstream
+repository needs after the merge.
 
 ## Links
 
-- BSU Graduate College's thesis and dissertation [official formatting instructions](https://www.boisestate.edu/graduatecollege-success/thesis-and-dissertation/template-and-formatting/).
-- [BSU's ScholarWorks repository](https://scholarworks.boisestate.edu/td/) of finished theses and dissertations.
-
+- Graduate College [formatting
+  instructions](https://www.boisestate.edu/graduatecollege-success/thesis-and-dissertation/template-and-formatting/)
+- [ScholarWorks](https://scholarworks.boisestate.edu/td/) collection of
+  finished theses and dissertations
+- For formatting help, email the primary maintainer listed in the [Contributors](#contributors) section.
 
 ## Contributors
 
@@ -40,4 +159,4 @@ Customized style class file and template for Computer Science Masters thesis/pro
 - Alex Feldman: help with maintenance.
 - Graham Annett: help with maintenance.
 - Dave Johnson: help with maintenance.
-
+- Shane Panter: Update to modern LaTeX and accessibility standards.

@@ -1,0 +1,9 @@
+# Keep LF line endings on every platform so the hook and scripts run on
+# Windows checkouts too. Editors on Windows handle LF fine.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.dotm binary
+*.zip binary

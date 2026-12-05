@@ -1,0 +1,19 @@
+\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
+\input{regression-test}
+\documentclass{bsu-cs}
+\begin{document}
+\START
+\makeatletter
+
+\TEST{Chapter numbers in words}{
+  \TYPE{\bsu@numberword{1} \bsu@numberword{12} \bsu@numberword{20}
+    \bsu@numberword{21} \bsu@numberword{40} \bsu@numberword{99}
+    \bsu@numberword{100}}
+}
+
+\TEST{Chapter heading prefix}{
+  \TYPE{\bsu@chapterprefix{3}}
+}
+
+\END
+\end{document}

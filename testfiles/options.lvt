@@ -1,0 +1,31 @@
+\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
+\input{regression-test}
+\documentclass[dissertation,oneside,proposal]{bsu-cs}
+\title[Plain title]{Title with $\alpha$}
+\begin{document}
+\START
+\makeatletter
+
+\TEST{Options: dissertation, oneside, proposal}{
+  \TYPE{doctype: \bsu@doctype}
+  \TYPE{Doctype: \bsu@Doctype}
+  \TYPE{capitalized: \bsu@Doctypecap}
+  \TYPE{twoside: \if@twoside true\else false\fi}
+}
+
+\TEST{PDF title from the optional argument}{
+  \TYPE{pdftitle: \bsu@pdftitle}
+}
+
+\TEST{Missing front page information (only the title was given)}{
+  \bsu@require\bsu@title\title
+  \bsu@require\bsu@author\author
+  \bsu@require\bsu@chair\advisor
+}
+
+\TEST{An unknown option is an error}{
+  \SetKeys[bsu-cs]{disertation}
+}
+
+\END
+\end{document}

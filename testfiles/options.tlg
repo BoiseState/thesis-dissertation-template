@@ -1,0 +1,31 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Options: dissertation, oneside, proposal
+============================================================
+doctype: dissertation
+Doctype: dissertation proposal
+capitalized: Dissertation
+twoside: false
+============================================================
+============================================================
+TEST 2: PDF title from the optional argument
+============================================================
+pdftitle: Plain title
+============================================================
+============================================================
+TEST 3: Missing front page information (only the title was given)
+============================================================
+Class bsu-cs Warning: No \author given; the front pages need it.
+Class bsu-cs Warning: No \advisor given; the front pages need it.
+============================================================
+============================================================
+TEST 4: An unknown option is an error
+============================================================
+! Class bsu-cs Error: Unknown option `disertation'.
+See the bsu-cs class documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+The options are thesis, dissertation, project, proposal, twoside, and oneside.
+============================================================

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Build the templates and their variants and check them before a push.
+exec texlua scripts/check.lua

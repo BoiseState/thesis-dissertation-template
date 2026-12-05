@@ -1,0 +1,8 @@
+# Opens a pull request when an action used in .github/workflows has a new
+# release, so CI does not fall behind.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
