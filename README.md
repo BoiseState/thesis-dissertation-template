@@ -139,15 +139,16 @@ are not PDF experts.
 
 ## Releases
 
-Releases are named by date, like `2026.12.03`. Run `texlua
-scripts/release.lua` (add `--dry-run` to preview) to stamp the date in the
-class, check everything, and push a tag. The tag publishes a GitHub Release
-with `bsu-thesis-template.zip` (just the files a student needs, the setup
+Releases are named by date, like `2026.12.03`. To cut one, click **Run
+workflow** on the release workflow in the Actions tab, or run `texlua
+scripts/release.lua` (add `--dry-run` to preview) from your clone. Either
+way stamps the date in the class, checks everything, and publishes a
+GitHub Release with `bsu-thesis-template.zip` (just the files a student needs, the setup
 guides, and the sample PDFs), `accessibility-report.pdf` (whether each
 sample meets PDF/UA-2, in plain words), and `verapdf-detailed-reports.zip`
 (veraPDF's own reports). The same results go at the top of the release
-notes and on the project site's Accessibility page. Every CI run also keeps the detailed reports as a download.
-The links under Samples point at the newest release's files by name, so keep
+notes and on the project site's Accessibility page. Every CI run also
+keeps the detailed reports as a download. The links under Samples point at the newest release's files by name, so keep
 those file names the same.
 
 ## Maintaining

@@ -2,6 +2,7 @@
 --
 --   texlua scripts/release.lua            release
 --   texlua scripts/release.lua --dry-run  show what it would do
+--   texlua scripts/release.lua --ci       stamp, commit, and tag only
 --
 -- Releases are named by date, like 2026.12.03. A second release on the same
 -- day gets a number after the date (2026.12.03.2). The script:
@@ -14,11 +15,18 @@
 --
 -- Pushing the tag starts .github/workflows/release.yml, which builds
 -- everything again and publishes the GitHub Release.
+--
+-- --ci is for the Run workflow button on release.yml. It does steps 1 and 2,
+-- commits, and tags, then writes the tag to $GITHUB_OUTPUT. The workflow
+-- runs the check, pushes, and publishes, because a tag pushed from a
+-- workflow does not start other workflows.
 
-local dry_run = false
+local dry_run, ci = false, false
 for _, a in ipairs(arg) do
   if a == "--dry-run" then
     dry_run = true
+  elseif a == "--ci" then
+    ci = true
   else
     io.stderr:write("unknown option " .. a .. "\n")
     os.exit(2)
@@ -110,6 +118,18 @@ end
 print(line)
 if not dry_run then
   write("bsu-cs.cls", updated)
+end
+
+if ci then
+  run("git commit -q -m \"Release " .. tag .. "\" bsu-cs.cls")
+  run("git tag -a " .. tag .. " -m \"Release " .. tag .. "\"")
+  local output = os.getenv("GITHUB_OUTPUT")
+  if output and not dry_run then
+    local f = assert(io.open(output, "a"))
+    f:write("tag=" .. tag .. "\n")
+    f:close()
+  end
+  os.exit(0)
 end
 
 -- 3. Check everything before anything leaves this computer.

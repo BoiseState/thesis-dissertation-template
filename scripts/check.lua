@@ -269,9 +269,13 @@ local function verapdf_version()
   return line or "veraPDF"
 end
 
--- The release this report is for: the tag in GitHub Actions, or a local
--- build.
+-- The release this report is for: RELEASE_TAG (set by release.yml), the
+-- tag in GitHub Actions, or a local build.
 local function release_name()
+  local tag = os.getenv("RELEASE_TAG")
+  if tag and tag ~= "" then
+    return "release " .. tag
+  end
   local ref = os.getenv("GITHUB_REF_NAME")
   if os.getenv("GITHUB_REF_TYPE") == "tag" and ref then
     return "release " .. ref

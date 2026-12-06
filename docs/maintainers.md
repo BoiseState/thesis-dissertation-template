@@ -255,13 +255,23 @@ run). If all three tries find no runner, rerun the job by hand later.
 
 ### release.yml
 
-Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full
-check and publishes a GitHub Release with the student ZIP, both sample PDFs,
-`accessibility-report.pdf`, and `verapdf-detailed-reports.zip`, and puts the
-accessibility results table at the top of the release notes. It asks for `contents: write`. If the
-organization caps workflow permissions and the release fails with a 403,
-set **Settings > Actions > General > Workflow permissions** to **Read and
-write permissions**.
+Runs when you click **Run workflow** on it in the Actions tab, or when a
+date tag (such as `2026.12.03`) is pushed. It runs the full check and
+publishes a GitHub Release with the student ZIP, both sample PDFs,
+`accessibility-report.pdf`, and `verapdf-detailed-reports.zip`, and puts
+the accessibility results table at the top of the release notes.
+
+From **Run workflow**, it first runs `release.lua --ci`, which stamps the
+date in the class, commits, and tags, but does not push. Only after the
+check passes does it push the commit and tag to master and publish. It
+does all of that in one run because a tag pushed from a workflow does not
+start other workflows. The release commit is made by
+`github-actions[bot]`, so master must allow that account to push (it is
+not protected today).
+
+It asks for `contents: write`. If the organization caps workflow
+permissions and the release fails with a 403, set **Settings > Actions >
+General > Workflow permissions** to **Read and write permissions**.
 
 ### pages.yml
 
@@ -274,8 +284,9 @@ downloads always save to disk instead). It also downloads
 `results.json` in `docs/_data/accessibility.json` and its HTML reports in
 `docs/reports/`, and `docs/accessibility.html` turns them into the
 Accessibility page. A release from before `results.json` existed has
-none, so the page says the results come with the next release. The guides stay plain markdown, so they still
-read fine on GitHub and in the student ZIP. The look lives in
+none, so the page says the results come with the next release. The guides
+stay plain markdown, so they still read fine on GitHub and in the student
+ZIP. The look lives in
 `docs/_layouts/default.html` and `docs/assets/css/site.css`, and the nav
 list is in `docs/_config.yml`. Add a new guide to that list or it will not
 show up in the nav. **Settings > Pages > Source** must be **GitHub
@@ -286,23 +297,48 @@ Actions**.
 Releases are named for the day they are made, like `2026.12.03`. A second
 release on the same day gets a number after the date (`2026.12.03.2`).
 
-1. Make sure the check workflow passes on the default branch.
-2. From an up to date clone of the default branch with no changes, run:
+First make sure the check workflow passes on master. Then cut the release
+from GitHub or from your own clone. Both give the same result.
 
-   ```
-   texlua scripts/release.lua --dry-run
-   texlua scripts/release.lua
-   ```
+### From GitHub
 
-   The dry run shows the tag and every command without changing anything.
-   The real run puts the date in the `\ProvidesClass` line of
-   `bsu-cs.cls`, runs the full check, commits, tags, and pushes the commit
-   and the tag.
-3. The release workflow builds everything and publishes the release.
-   Students download `bsu-thesis-template.zip` from it. The README's
-   Samples links use GitHub's `releases/latest/download/<file>` URLs, so
-   they pick up the new release on their own as long as the asset names in
-   `release.yml` stay the same.
+You need write access to the repository. Nothing has to be installed.
+
+1. Open the **Actions** tab and pick **release** in the list on the left.
+2. Click **Run workflow**, leave the branch set to **master**, and click
+   the green **Run workflow** button.
+3. Wait about 3 minutes. The run stamps the date in the class, runs the
+   full check, pushes a `Release <tag>` commit and the tag to master, and
+   publishes the release. If the check fails, nothing is pushed or
+   published, so fix the problem and run it again.
+4. Pull master in your clone to get the release commit.
+
+If someone pushes to master while the run is going, the push step fails
+and nothing is published. Run the workflow again.
+
+### From Your Clone
+
+From an up to date clone of master with no changes, run:
+
+```
+texlua scripts/release.lua --dry-run
+texlua scripts/release.lua
+```
+
+The dry run shows the tag and every command without changing anything. The
+real run puts the date in the `\ProvidesClass` line of `bsu-cs.cls`, runs
+the full check, commits, tags, and pushes the commit and the tag. Pushing
+the tag starts the release workflow, which builds everything again and
+publishes the release.
+
+### After a Release
+
+Students download `bsu-thesis-template.zip` from the release. The README's
+Samples links use GitHub's `releases/latest/download/<file>` URLs, so they
+pick up the new release on their own as long as the asset names in
+`release.yml` stay the same. The pages workflow runs after every release
+and puts the new sample PDFs and accessibility results on the project
+site.
 
 The README's badges and Samples links are relative (`../../actions/...`,
 `../../releases/...`), so they point at whichever repository shows the

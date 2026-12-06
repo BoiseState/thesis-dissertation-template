@@ -1,18 +1,28 @@
 name: release
 
-# Pushing a date tag such as 2026.12.03 (scripts/release.lua makes one)
-# builds and checks everything, then publishes
-# a GitHub Release with the student ZIP, the sample PDFs, a plain-language
-# accessibility report (PDF, and a table at the top of the notes), and the
-# detailed veraPDF reports.
+# Publishes a GitHub Release with the student ZIP, the sample PDFs, a
+# plain-language accessibility report (PDF, and a table at the top of the
+# notes), and the detailed veraPDF reports. Start it either way:
+#
+# - Run workflow on the Actions tab (from master). release.lua --ci stamps
+#   the date in the class, commits, and tags. If the check passes, this job
+#   pushes the commit and tag and publishes. A tag pushed from a workflow
+#   does not start other workflows, so it all happens in this one run.
+# - Push a date tag such as 2026.12.03 (scripts/release.lua makes one).
 on:
   push:
     tags:
       - "20[0-9][0-9].[0-9][0-9].[0-9][0-9]"
       - "20[0-9][0-9].[0-9][0-9].[0-9][0-9].[0-9]*"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+# Two releases at once would pick the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -20,24 +30,49 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          # release.lua needs the tags to pick the next one.
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
       - uses: TeX-Live/setup-texlive-action@v4
         with:
           package-file: .github/tl-packages.txt
+      - name: Stamp, commit, and tag
+        id: tag
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote set-head origin --auto
+            texlua scripts/release.lua --ci
+          else
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build and check
         env:
           VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
         run: |
           texlua scripts/check.lua --package --reports
           cd build && zip -q -r verapdf-detailed-reports.zip verapdf
+      - name: Push the release commit and tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          # If master moved during the run, this fails and nothing is
+          # published. Run the workflow again.
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          git push origin "$TAG"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: >
-          gh release create "$GITHUB_REF_NAME"
+          gh release create "$TAG"
           build/bsu-thesis-template.zip
           bsu-thesis-dissertation-template.pdf
           bsu-proposal.pdf
           build/accessibility-report.pdf
           build/verapdf-detailed-reports.zip
-          --title "$GITHUB_REF_NAME"
+          --title "$TAG"
           --notes-file build/accessibility-summary.md --generate-notes
