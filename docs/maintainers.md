@@ -323,6 +323,12 @@ list is in `docs/_config.yml`. Add a new guide to that list or it will not
 show up in the nav. **Settings > Pages > Source** must be **GitHub
 Actions**.
 
+Before it deploys, it runs [lychee](https://lychee.cli.rs/) on the built
+site and checks every link and anchor, external ones included. A broken
+link fails the run and the old site stays up. The run's summary page lists
+the bad links. If an outside site is down for a while, rerun the workflow
+later.
+
 ### Branch Protection
 
 master has one ruleset today, `no-force-push`, which blocks force pushes

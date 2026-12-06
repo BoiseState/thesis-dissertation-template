@@ -66,6 +66,21 @@ jobs:
           source: ./docs
           destination: ./_site
           token: ${{ github.token }}
+      # Check every link and anchor on the built site, so a broken one stops
+      # the deploy. The site lives under /<repo>/, so copy it there for
+      # root-relative links to resolve. --index-files lets a link to a
+      # folder find the anchors in its index.html.
+      - name: Stage the site for the link check
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp -R _site "$RUNNER_TEMP/site/${{ github.event.repository.name }}"
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --include-fragments --max-retries 3
+            --root-dir ${{ runner.temp }}/site --index-files index.html
+            '${{ runner.temp }}/site/${{ github.event.repository.name }}/**/*.html'
       - uses: actions/upload-pages-artifact@v5
 
   deploy:
