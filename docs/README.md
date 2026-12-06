@@ -25,7 +25,7 @@ template.
 ## Maintainers
 
 [maintainers.md](maintainers.md) explains how the class works, how it is
-checked and released, and the one-time setup the upstream repository needs.
+checked and released, and how to set up a clone to work on it.
 
 ## Getting Help
 

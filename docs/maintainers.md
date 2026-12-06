@@ -2,28 +2,19 @@
 
 This guide is for whoever maintains the template in the
 [BoiseState](https://github.com/BoiseState/thesis-dissertation-template)
-repository. The modern version was built in a fork and merged in, so the
-first section lists the setup the upstream repository needs once. The rest
-explains how the class works, how it is checked, and how to release it.
+repository. It explains how the class works, how it is checked, and how to
+release it.
 
-## After the Merge: One-Time Setup
+## Getting Started
 
-1. **Run the workflows once.** In the Actions tab, run **check** and
-   **install-scripts** with **Run workflow**. install-scripts takes 30 to 60
-   minutes. The README badges show "no status" until each one has run.
-2. **Cut the first release** with `texlua scripts/release.lua` (see
-   [Releasing](#releasing)). The README's sample links work after that.
-3. **Turn on the pre-push hook** in your clone:
-   `git config core.hooksPath .githooks`.
-4. **Tell the Graduate College.** Their formatting page links here.
-   Students now need TeX Live 2025 or later, and Overleaf users must set
-   the compiler to LuaLaTeX.
-5. **Optional: protect master.** In **Settings > Branches**, require the
-   `check` jobs to pass before merging.
-
-Keep the primary maintainer's name and email in the README's Contributors
-section current. The setup guides and the sample's Getting Help section
-send students there.
+1. **Turn on the pre-push hook** in your clone:
+   `git config core.hooksPath .githooks`. It runs the full check before
+   every push.
+2. **Keep the Contributors section current.** The README lists the primary
+   maintainer's name and email, and the setup guides and the sample's
+   Getting Help section send students there.
+3. **Optional: protect master.** In **Settings > Branches**, require the
+   `check` jobs to pass before merging. master is not protected yet.
 
 ## What Is in the Repository
 
@@ -350,6 +341,6 @@ skipping anything installed, and builds the sample once. `--verapdf`
   it for the samples.
 - **Landscape pages:** pdflscape turns the whole page, so the page number
   and the 1.5 in binding margin turn with it.
-- **Sample PDFs online:** the fork planned to publish them with GitHub Pages
-  on every push but did not set it up. Until then, they are on releases and
-  in the check workflow's downloads.
+- **Sample PDFs online:** the [project site](https://boisestate.github.io/thesis-dissertation-template/)
+  links to the samples on the latest release, so it shows the last release,
+  not master. The check workflow's downloads have the PDFs for every push.

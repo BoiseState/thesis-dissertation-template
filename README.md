@@ -148,8 +148,7 @@ those file names the same.
 ## Maintaining
 
 The [maintainer guide](docs/maintainers.md) explains how the class works,
-the checks and CI, how to release, and the one-time setup the upstream
-repository needs after the merge.
+the checks and CI, and how to release.
 
 ## Links
 
