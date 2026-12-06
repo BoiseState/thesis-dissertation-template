@@ -52,8 +52,11 @@ shows how the samples do against PDF/UA-2.
   switching means changing the class. Expect biblatex to warn
   `Patching footnotes failed` too. That comes from setspace redefining the
   footnote commands, not from tagging, and it shows up with tagging off.
-- **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
-  Windows script use TeX Live.
+- **MiKTeX:** works, and a weekly CI job builds and checks everything with
+  it. It takes two extra steps: install Perl (such as Strawberry Perl) for
+  its latexmk, and install the `tex-gyre` and `tex-gyre-math` packages in
+  MiKTeX Console, since MiKTeX does not fetch the fonts the class asks for
+  by name. The guides and the Windows script use TeX Live.
 - **Windows CI:** the template's own Windows test builds the samples and
   checks the logs but does not run veraPDF. GitHub's Windows machines
   cannot run the Linux veraPDF image and have no quick way to install it.
