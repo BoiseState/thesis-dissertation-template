@@ -61,7 +61,7 @@ release it.
 | `build.lua`, `testfiles/` | l3build regression tests for the class. See [Regression Tests](#regression-tests). |
 | `scripts/install/` | Setup scripts for student computers. See [Setup Scripts](#setup-scripts). |
 | `.githooks/pre-push` | Runs the check before every push. |
-| `.github/workflows/` | CI: `check.yml`, `install-scripts.yml`, `release.yml`. |
+| `.github/workflows/` | CI: `check.yml`, `install-scripts.yml`, `miktex.yml`, `release.yml`, `pages.yml`, `retry.yml`. |
 | `.github/tl-packages.txt` | TeX Live packages CI installs. |
 | `Makefile` | Shortcuts for macOS and Linux (`make`, `make check`, `make figures`, `make clean`). |
 
@@ -272,6 +272,22 @@ GitHub's Ubuntu runners download packages from Azure's Ubuntu mirror, which
 is sometimes slow enough to run past the timeout. Before the Ubuntu job
 installs anything, `.github/apt-mirror.sh` times a few mirrors and lists
 the fastest first. The job log shows the speeds it measured.
+
+### miktex.yml
+
+Builds and checks everything with a fresh MiKTeX on Windows, since some
+students already have it. It runs weekly, by hand, and when the class, a
+sample, `check.lua`, or the workflow changes. It installs MiKTeX with the
+official `miktexsetup` (the Chocolatey package lags behind), then
+installs `tex-gyre` and `tex-gyre-math` by hand: the class loads its fonts
+by name, and MiKTeX only fetches packages for files it is asked for by file
+name. The Windows runner already has Strawberry Perl for latexmk.
+
+It runs `check.lua --no-verapdf --no-l3build`. l3build's test runs find
+no fonts at all under MiKTeX, not even Latin Modern, while the real builds
+do, and students never run the regression tests. `check.lua` also drops
+MiKTeX's `security risk: running with elevated privileges` notice from the
+chktex output, since the runner is an administrator.
 
 ### retry.yml
 

@@ -57,8 +57,10 @@ the tagged PDF that the accessibility rules require.
    The first line of the `lualatex` output should say `TeX Live 2025` or
    later.
 
-You can use MiKTeX instead, but its latexmk needs a separate Perl install
-(such as Strawberry Perl), so TeX Live is less work.
+You can use MiKTeX instead, but it takes two extra steps: install Perl
+(such as Strawberry Perl) for its latexmk, and install the `tex-gyre` and
+`tex-gyre-math` packages in MiKTeX Console, since MiKTeX does not fetch
+the fonts the class asks for by name. TeX Live is less work.
 
 #### Pick an Editor
 
