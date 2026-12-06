@@ -72,12 +72,12 @@ shows how the samples do against PDF/UA-2.
 - **Landscape pages:** the Graduate College's Word template contradicts
   itself. Its instructions say a landscape page gets a 1.5 in top margin
   and 1 in on the other sides, but its own landscape page has a 1.5 in
-  left margin and a 1 in top. The class follows the written rule on odd
-  pages: pdflscape turns only the content, so the 1.5 in binding margin
-  ends up at the top, and the page number prints sideways on the right
-  edge, the same as Word's. On even pages with `twoside`, the 1.5 in ends
-  up at the bottom instead. We are asking the Graduate College which
-  layout they want.
+  left margin and a 1 in top. The class follows the written rule: it turns
+  only the content, so the 1.5 in binding margin ends up at the top of
+  every landscape page, and the page number prints sideways along the
+  edge, the same as Word's. With `twoside`, even pages turn the other way
+  so the binding margin still lands at the top. We are asking the Graduate
+  College which layout they want.
 
 ## The Word Template
 

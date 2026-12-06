@@ -93,6 +93,26 @@
 \msg_redirect_name:nnn { tag } { alt-text-missing } { error }
 \ExplSyntaxOff
 \RequirePackage{pdflscape}
+% pdflscape turns every landscape page the same way, so with twoside the
+% 1.5 in binding margin ends up at the bottom of even pages. The Graduate
+% College wants it at the top, so turn even pages the other way and set
+% each page's /Rotate to match.
+\ExplSyntaxOn
+\hook_gremove_code:nn { env/landscape/begin } { pdflscape }
+\hook_gremove_code:nn { env/landscape/after } { pdflscape }
+\cs_gset_protected:Npn \LS@rot
+  {
+    \bool_lazy_and:nnTF
+      { \legacy_if_p:n { @twoside } } { \int_if_even_p:n { \c@page } }
+      { \tl_set:Nn \l_tmpa_tl { -90 } \tl_set:Nn \l_tmpb_tl { 270 } }
+      { \tl_set:Nn \l_tmpa_tl { 90 } \tl_set:Nn \l_tmpb_tl { 90 } }
+    \setbox \@outputbox \vbox
+      {
+        \pdfmanagement_add:nne { ThisPage } { Rotate } { \l_tmpb_tl }
+        \hbox { \rotatebox { \l_tmpa_tl } { \box \@outputbox } }
+      }
+  }
+\ExplSyntaxOff
 \RequirePackage{xcolor}
 \RequirePackage{hyperref}
 \hypersetup{hidelinks, pdfdisplaydoctitle=true, bookmarksnumbered=false}
