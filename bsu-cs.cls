@@ -21,7 +21,7 @@
 % chktex-file 17
 
 \NeedsTeXFormat{LaTeX2e}[2025/06/01]
-\ProvidesClass{bsu-cs}[2026/12/06 v2026.12.06 Boise State thesis and dissertation class]
+\ProvidesClass{bsu-cs}[2026/12/06 v2026.12.06.2 Boise State thesis and dissertation class]
 
 \RequirePackage{iftex}
 \RequireLuaTeX
