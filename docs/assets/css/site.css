@@ -85,18 +85,23 @@ a:focus-visible, .button:focus-visible {
   text-decoration: none;
 }
 
-/* Navigation band. */
+/* Navigation band. It stays one row: when the links do not fit, the row
+   scrolls sideways and the right edge fades out to show there is more. */
 .site-nav { background: var(--blue); }
 .site-nav ul {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   list-style: none;
   margin: 0 auto;
   padding-top: 0;
   padding-bottom: 0;
 }
+.site-nav ul::-webkit-scrollbar { display: none; }
 .site-nav a {
   display: block;
+  white-space: nowrap;
   padding: 0.7rem 0.9rem;
   color: #fff;
   font-weight: 600;
@@ -106,6 +111,9 @@ a:focus-visible, .button:focus-visible {
 .site-nav li:first-child a { padding-left: 0; }
 .site-nav a:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.6); }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--orange); }
+/* The scrolling row clips anything drawn outside it, so draw the focus
+   ring inside the link. */
+.site-nav a:focus-visible { outline-color: #fff; outline-offset: -3px; }
 
 /* Home page banner. */
 .hero {
@@ -263,13 +271,22 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .site-footer p { margin: 0; flex: 1 1 auto; }
 .site-footer ul {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .site-footer a { color: #fff; }
 .site-footer a:hover { color: #fff; text-decoration-color: var(--orange); }
+
+/* Below this width the nav links stop fitting on one row. */
+@media (max-width: 48rem) {
+  .site-nav ul {
+    padding-right: 3.5rem;
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+}
 
 @media (max-width: 40rem) {
   body { font-size: 1rem; }

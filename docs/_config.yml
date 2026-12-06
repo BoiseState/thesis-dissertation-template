@@ -35,7 +35,10 @@ defaults:
     values:
       layout: default
 
-# Top navigation, in order. url is relative to the site root.
+# Top navigation, in order. url is relative to the site root. Items with
+# footer: true go in the footer instead, so the top row fits on one line.
+# Every guide stays in this list, since the layout uses it to turn .md links
+# into .html links.
 nav:
   - title: Home
     url: /
@@ -55,3 +58,4 @@ nav:
     url: /accessibility.html
   - title: Maintainers
     url: /maintainers.html
+    footer: true

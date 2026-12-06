@@ -26,7 +26,7 @@
 
   <nav class="site-nav" aria-label="Guides">
     <ul class="wrap">
-      {% for item in site.nav %}
+      {% for item in site.nav %}{% if item.footer %}{% continue %}{% endif %}
       {% assign active = false %}{% if page.url == item.url %}{% assign active = true %}{% endif %}{% if item.url == "/" and is_home %}{% assign active = true %}{% endif %}
       <li><a href="{{ item.url | relative_url }}"{% if active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
       {% endfor %}
@@ -76,6 +76,9 @@
         <li><a href="{{ repo }}">Source</a></li>
         <li><a href="{{ repo }}/releases">Releases</a></li>
         <li><a href="{{ repo }}/issues">Report a problem</a></li>
+        {% for item in site.nav %}{% if item.footer %}
+        <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {% endif %}{% endfor %}
       </ul>
     </div>
   </footer>
