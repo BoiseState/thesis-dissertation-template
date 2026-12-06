@@ -18,8 +18,10 @@ From the latest release:
 - [Proposal sample (PDF)](../../releases/latest/download/bsu-proposal.pdf)
 - [Student download (ZIP)](../../releases/latest/download/bsu-thesis-template.zip): the files you need
   to write, the setup guides, and the setup scripts
-- [Accessibility reports (ZIP)](../../releases/latest/download/verapdf-reports.zip): veraPDF summary
-  and verbose reports for the samples
+- [Accessibility report (PDF)](../../releases/latest/download/accessibility-report.pdf): one page,
+  in plain words, saying whether each sample meets PDF/UA-2
+- [Detailed accessibility reports (ZIP)](../../releases/latest/download/verapdf-detailed-reports.zip):
+  veraPDF's summary and verbose HTML reports for the samples
 
 These links always point at the newest release of whichever repository
 you are viewing, so they stay current without editing this file.
@@ -125,7 +127,9 @@ Each check run's summary page shows a table of the veraPDF results and
 links a download of two HTML reports per PDF: a summary (pass or fail,
 counts, and any failed rules) and a verbose report (every rule, passed or
 failed). Run `texlua scripts/check.lua --reports` to write the same reports
-to `build/verapdf`.
+to `build/verapdf`, along with `build/accessibility-report.pdf` and
+`build/accessibility-summary.md`, the plain-language versions for people who
+are not PDF experts.
 
 ## Releases
 
@@ -133,8 +137,10 @@ Releases are named by date, like `2026.12.03`. Run `texlua
 scripts/release.lua` (add `--dry-run` to preview) to stamp the date in the
 class, check everything, and push a tag. The tag publishes a GitHub Release
 with `bsu-thesis-template.zip` (just the files a student needs, the setup
-guides, and the sample PDFs) and `verapdf-reports.zip` (the accessibility
-reports for that release). Every CI run also keeps that ZIP as a download.
+guides, and the sample PDFs), `accessibility-report.pdf` (whether each
+sample meets PDF/UA-2, in plain words), and `verapdf-detailed-reports.zip`
+(veraPDF's own reports). The same results go at the top of the release
+notes. Every CI run also keeps the detailed reports as a download.
 The links under Samples point at the newest release's files by name, so keep
 those file names the same.
 

@@ -266,7 +266,8 @@ run). If all three tries find no runner, rerun the job by hand later.
 
 Runs when a date tag (such as `2026.12.03`) is pushed. It runs the full
 check and publishes a GitHub Release with the student ZIP, both sample PDFs,
-and `verapdf-reports.zip`. It asks for `contents: write`. If the
+`accessibility-report.pdf`, and `verapdf-detailed-reports.zip`, and puts the
+accessibility results table at the top of the release notes. It asks for `contents: write`. If the
 organization caps workflow permissions and the release fails with a 403,
 set **Settings > Actions > General > Workflow permissions** to **Read and
 write permissions**.

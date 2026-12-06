@@ -2,8 +2,9 @@ name: release
 
 # Pushing a date tag such as 2026.12.03 (scripts/release.lua makes one)
 # builds and checks everything, then publishes
-# a GitHub Release with the student ZIP, the sample PDFs, and the veraPDF
-# accessibility reports.
+# a GitHub Release with the student ZIP, the sample PDFs, a plain-language
+# accessibility report (PDF, and a table at the top of the notes), and the
+# detailed veraPDF reports.
 on:
   push:
     tags:
@@ -27,7 +28,7 @@ jobs:
           VERAPDF: docker run --rm -v ${{ github.workspace }}:/work -w /work verapdf/cli:v1.30.4
         run: |
           texlua scripts/check.lua --package --reports
-          cd build && zip -q -r verapdf-reports.zip verapdf
+          cd build && zip -q -r verapdf-detailed-reports.zip verapdf
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,5 +37,7 @@ jobs:
           build/bsu-thesis-template.zip
           bsu-thesis-dissertation-template.pdf
           bsu-proposal.pdf
-          build/verapdf-reports.zip
-          --title "$GITHUB_REF_NAME" --generate-notes
+          build/accessibility-report.pdf
+          build/verapdf-detailed-reports.zip
+          --title "$GITHUB_REF_NAME"
+          --notes-file build/accessibility-summary.md --generate-notes

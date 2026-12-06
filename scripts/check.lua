@@ -10,8 +10,12 @@
 --
 -- --reports writes two HTML reports per PDF to build/verapdf: NAME-summary
 -- (pass or fail, counts, and any failed rules) and NAME-verbose (every rule
--- in the profile, passed or failed). In GitHub Actions the check also adds a table of the
--- veraPDF results to the run's summary page.
+-- in the profile, passed or failed). It also writes a plain-language report
+-- for people who are not LaTeX or PDF experts: build/accessibility-report.pdf
+-- (itself a tagged PDF that gets the same check) and the same table in
+-- Markdown in build/accessibility-summary.md, which a release puts at the top
+-- of its notes. In GitHub Actions the check also adds a table of the veraPDF
+-- results to the run's summary page.
 --
 -- It runs the class's regression tests (l3build check, tests in testfiles/),
 -- lints the LaTeX sources with chktex (settings in .chktexrc), and fails
@@ -245,6 +249,152 @@ local function step_summary(results)
   f:close()
 end
 
+-- Plain names for the PDFs in the accessibility report.
+local pdf_titles = {
+  ["bsu-thesis-dissertation-template.pdf"] = "Thesis and dissertation sample",
+  ["bsu-proposal.pdf"] = "Proposal sample",
+  ["build/dissertation-oneside.pdf"] = "Dissertation, one-sided layout",
+  ["build/project-license.pdf"] = "Project with a Creative Commons license",
+  ["build/dissertation-proposal.pdf"] = "Dissertation proposal",
+}
+
+local function pdf_title(pdf)
+  return pdf_titles[pdf] or pdf
+end
+
+local function verapdf_version()
+  local line = capture(verapdf_cmd:gsub("%-%-flavour ua2 $", "")
+    .. "--version 2>&1"):match("veraPDF [%d.]+")
+  return line or "veraPDF"
+end
+
+-- The release this report is for: the tag in GitHub Actions, or a local
+-- build.
+local function release_name()
+  local ref = os.getenv("GITHUB_REF_NAME")
+  if os.getenv("GITHUB_REF_TYPE") == "tag" and ref then
+    return "release " .. ref
+  end
+  return "a local build"
+end
+
+-- 52173 becomes 52,173.
+local function thousands(n)
+  local text = tostring(n)
+  repeat
+    local count
+    text, count = text:gsub("^(%d+)(%d%d%d)", "%1,%2")
+  until count == 0
+  return text
+end
+
+local function today()
+  return os.date("%B ") .. tonumber(os.date("%d")) .. os.date(", %Y")
+end
+
+local function tex_escape(text)
+  return (text:gsub("[\\{}%%&#_$^~]", function(c)
+    return "\\char`\\" .. c .. "\\relax{}"
+  end))
+end
+
+-- Writes build/accessibility-summary.md: the results in plain words for
+-- the top of the release notes.
+local function write_summary_md(results, version)
+  local lines = {
+    "## Accessibility",
+    "",
+    "Each sample PDF was checked against PDF/UA-2, the accessibility "
+      .. "standard for PDF files, with " .. version .. ". A PDF that meets "
+      .. "it works with screen readers: its headings, lists, tables, "
+      .. "figures, and reading order are marked so assistive technology "
+      .. "can follow them.",
+    "",
+    "| Document | Meets PDF/UA-2 | Checks passed | Checks failed |",
+    "|---|---|---:|---:|",
+  }
+  for _, r in ipairs(results) do
+    lines[#lines + 1] = string.format("| %s | %s | %s | %s |",
+      pdf_title(r.pdf), r.ok and "Yes" or "**No**",
+      thousands(r.passed_checks), thousands(r.failed_checks))
+  end
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = "`accessibility-report.pdf` has the same results as "
+    .. "a one-page report. `verapdf-detailed-reports.zip` lists every rule "
+    .. "veraPDF checked, for whoever maintains the template."
+  write("build/accessibility-summary.md", table.concat(lines, "\n") .. "\n")
+end
+
+-- Writes and builds build/accessibility-report.pdf, a one-page report of
+-- the results in plain words. It is tagged like the templates, so it gets
+-- the same checks. Returns whether it built cleanly.
+local function write_report(results, version)
+  local rows = {}
+  for _, r in ipairs(results) do
+    rows[#rows + 1] = string.format("    %s & %s & %s & %s \\\\",
+      tex_escape(pdf_title(r.pdf)), r.ok and "Yes" or "\\textbf{No}",
+      thousands(r.passed_checks), thousands(r.failed_checks))
+  end
+  local all_ok = true
+  for _, r in ipairs(results) do
+    all_ok = all_ok and r.ok
+  end
+  local verdict = all_ok and
+    "Every PDF below meets PDF/UA-2." or
+    "Some PDFs below do not meet PDF/UA-2 yet. The detailed reports list "
+      .. "the rules they break."
+  local tex = table.concat({
+    "\\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}",
+    "\\documentclass[11pt]{article}",
+    "\\usepackage[margin=1in]{geometry}",
+    "\\usepackage{unicode-math}",
+    "\\usepackage{booktabs}",
+    "\\usepackage{hyperref}",
+    "\\hypersetup{pdftitle={Accessibility report for the Boise State thesis "
+      .. "template}}",
+    "\\tagpdfsetup{table/header-rows={1}}",
+    "\\pagestyle{empty}",
+    "\\setlength{\\parindent}{0pt}",
+    "\\setlength{\\parskip}{0.75em}",
+    "\\begin{document}",
+    "\\section*{Accessibility report}",
+    "Boise State thesis and dissertation template, " .. tex_escape(release_name())
+      .. ", checked " .. today() .. ".",
+    "",
+    "\\textbf{" .. verdict .. "}",
+    "",
+    "Each PDF was checked against PDF/UA-2 (ISO 14289-2), the accessibility "
+      .. "standard for PDF files, with " .. tex_escape(version) .. ", the "
+      .. "free checker from the PDF Association. A PDF that meets PDF/UA-2 "
+      .. "works with screen readers and other assistive technology: its "
+      .. "headings, lists, tables, figures, and reading order are marked so "
+      .. "the software can follow them, and every figure has a text "
+      .. "description.",
+    "",
+    "\\begin{tabular}{llrr}",
+    "    \\toprule",
+    "    Document & Meets PDF/UA-2 & Checks passed & Checks failed \\\\",
+    "    \\midrule",
+    table.concat(rows, "\n"),
+    "    \\bottomrule",
+    "\\end{tabular}",
+    "",
+    "A check is one test of one rule against one part of the PDF, so a "
+      .. "longer document runs more checks. This report is a tagged PDF too, "
+      .. "and it passed the same check.",
+    "",
+    "The file verapdf-detailed-reports.zip lists every rule veraPDF checked, "
+      .. "for whoever maintains the template.",
+    "\\end{document}",
+    "",
+  }, "\n")
+  write("build/accessibility-report.tex", tex)
+  if not build("build/accessibility-report.tex", "build") then
+    return false
+  end
+  return check_log("build/accessibility-report.log")
+end
+
 -- Deletes a directory and everything in it.
 local function remove_tree(path)
   if lfs.attributes(path, "mode") ~= "directory" then
@@ -361,6 +511,15 @@ if use_verapdf then
     ok = r.ok and ok
   end
   step_summary(results)
+  if make_reports then
+    local version = verapdf_version()
+    write_summary_md(results, version)
+    if write_report(results, version) then
+      ok = verapdf("build/accessibility-report.pdf", true).ok and ok
+    else
+      ok = false
+    end
+  end
 end
 
 if make_package then
