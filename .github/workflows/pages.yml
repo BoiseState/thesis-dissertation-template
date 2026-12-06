@@ -54,7 +54,9 @@ jobs:
         run: |
           # Release downloads always save to disk, so the Samples page shows
           # its own copies of the PDFs in the browser's viewer instead.
-          mkdir -p docs/samples
+          mkdir -p docs/samples docs/_data
+          gh release view --repo "$GITHUB_REPOSITORY" \
+            --json tagName,url,publishedAt > docs/_data/release.json
           gh release download --repo "$GITHUB_REPOSITORY" --dir docs/samples \
             --pattern bsu-thesis-dissertation-template.pdf \
             --pattern bsu-proposal.pdf

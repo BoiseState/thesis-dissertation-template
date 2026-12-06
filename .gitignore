@@ -29,6 +29,7 @@ Thumbs.db
 
 # Filled in by the pages workflow from the latest release
 /docs/_data/accessibility.json
+/docs/_data/release.json
 /docs/reports/
 /docs/samples/
 

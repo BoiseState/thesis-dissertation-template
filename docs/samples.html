@@ -3,8 +3,10 @@ title: Samples
 ---
 {% comment %}
   The pages workflow copies the sample PDFs from the latest release into
-  samples/, so the browser can show them here instead of downloading them.
+  samples/, so the browser can show them here instead of downloading them,
+  and saves that release's tag, link, and date in site.data.release.
 {% endcomment %}
+{% assign release = site.data.release %}
 {% assign repo = site.github.repository_url | default: "https://github.com/BoiseState/thesis-dissertation-template" %}
 {% assign samples = site.static_files | where_exp: "f", "f.path contains '/samples/'" %}
 <h1>Samples</h1>
@@ -14,6 +16,18 @@ from <code>bsu-thesis-dissertation-template.tex</code> and
 <code>bsu-proposal.tex</code>. Each one shows what the template looks like
 and how to use it, so read the text as well as the formatting. Both are
 tagged PDFs that meet PDF/UA-2 (see <a href="{{ '/accessibility.html' | relative_url }}">Accessibility</a>).</p>
+
+{% if release %}
+<p>These samples are from release
+<a href="{{ release.url }}">{{ release.tagName }}</a>, published
+{{ release.publishedAt | date: "%B %-d, %Y" }}.</p>
+{% endif %}
+
+<p><strong>Note:</strong> the site only updates the samples when a new
+release comes out, so changes on master since then are not shown here. If
+these samples are not current, a maintainer needs to create a new release
+to publish the latest ones (see
+<a href="{{ '/maintainers.html' | relative_url }}#releasing">Releasing</a>).</p>
 
 {% assign list = "thesis|Thesis and Dissertation Sample|bsu-thesis-dissertation-template.pdf,proposal|Proposal Sample|bsu-proposal.pdf" | split: "," %}
 {% for item in list %}

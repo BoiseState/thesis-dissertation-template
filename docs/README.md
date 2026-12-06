@@ -63,9 +63,6 @@ shows how the samples do against PDF/UA-2.
   it for the samples.
 - **Landscape pages:** pdflscape turns the whole page, so the page number
   and the 1.5 in binding margin turn with it.
-- **Sample PDFs online:** the project site shows the samples from the
-  latest release, not master. The check workflow's downloads have the PDFs
-  for every push.
 
 ## The Word Template
 
