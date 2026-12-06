@@ -69,15 +69,12 @@ shows how the samples do against PDF/UA-2.
   font lacks (pdfTeX and XeTeX can, with `\tracinglostchars=3`), so a
   student only sees `Missing character` in the log. `check.lua` fails on
   it for the samples.
-- **Landscape pages:** the Graduate College's Word template contradicts
-  itself. Its instructions say a landscape page gets a 1.5 in top margin
-  and 1 in on the other sides, but its own landscape page has a 1.5 in
-  left margin and a 1 in top. The class follows the written rule: it turns
-  only the content, so the 1.5 in binding margin ends up at the top of
-  every landscape page, and the page number prints sideways along the
-  edge, the same as Word's. With `twoside`, even pages turn the other way
-  so the binding margin still lands at the top. We are asking the Graduate
-  College which layout they want.
+- **Landscape pages:** the Graduate College's Word template instructions say a
+  landscape page gets a 1.5 in top margin and 1 in on the other sides. The class
+  follows the written rule: it turns only the content, so the 1.5 in binding
+  margin ends up at the top of every landscape page, and the page number prints
+  sideways along the edge, the same as Word's. With `twoside`, even pages turn
+  the other way so the binding margin still lands at the top.
 
 ## The Word Template
 
