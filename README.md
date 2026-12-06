@@ -10,6 +10,12 @@ report, or proposal. The class follows the Graduate College's Word template
 tagged PDF that passes PDF/UA-2, the accessibility standard for PDFs that
 Section 508 and the ADA Title II rule rely on.
 
+> [!TIP]
+> ### [Start here: boisestate.github.io/thesis-dissertation-template](https://boisestate.github.io/thesis-dissertation-template/)
+>
+> The project site has the setup guides for Windows, Mac, Linux, and
+> Overleaf, plus one-click downloads of the template and the sample PDFs.
+
 ## Samples
 
 From the latest release:
