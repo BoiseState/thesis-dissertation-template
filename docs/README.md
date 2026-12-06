@@ -14,6 +14,27 @@ building your first PDF, and checking it for accessibility.
 Overleaf is the quickest way to start. A local install takes longer to set
 up but builds faster and works offline.
 
+## Why LuaLaTeX and Accessible PDFs
+
+Your thesis will be read by more people than your committee, and some of
+them use a screen reader. The template builds a tagged PDF that meets
+PDF/UA-2, the accessibility standard for PDFs that Section 508 and the ADA
+Title II rule rely on. Tagging marks the headings, lists, tables, figures,
+and reading order so assistive technology can follow them. You get this
+without extra work, as long as you give every figure alt text. If you
+forget, the build stops with an error.
+
+The template uses LuaLaTeX because it is the only LaTeX engine that tags
+math fully, so a screen reader can read your equations too. The LaTeX
+tagging code is new, which is why you need TeX Live 2025 or later.
+
+A few popular packages (caption, titlesec, subcaption, float, and others)
+break tagging, so the class handles that formatting itself. Check the
+[tagging status list](https://latex3.github.io/tagging-project/tagging-status/)
+before you add a package. The
+[Accessibility page](https://boisestate.github.io/thesis-dissertation-template/accessibility.html)
+shows how the samples do against PDF/UA-2.
+
 ## The Word Template
 
 `Boise State Dissertation and Thesis Template.dotm` is the Graduate
