@@ -5,6 +5,7 @@
 --
 --   texlua scripts/check.lua              lint, build, check logs, run veraPDF
 --   texlua scripts/check.lua --no-verapdf skip veraPDF
+--   texlua scripts/check.lua --no-l3build skip the regression tests
 --   texlua scripts/check.lua --package    also build the student ZIP
 --   texlua scripts/check.lua --reports    also save veraPDF reports
 --
@@ -492,9 +493,12 @@ local function package(pdfs)
 end
 
 local use_verapdf, make_package, make_reports = true, false, false
+local use_l3build = true
 for _, a in ipairs(arg) do
   if a == "--no-verapdf" then
     use_verapdf = false
+  elseif a == "--no-l3build" then
+    use_l3build = false
   elseif a == "--package" then
     make_package = true
   elseif a == "--reports" then
@@ -508,7 +512,7 @@ end
 lfs.mkdir("build")
 local ok = lint()
 -- The student ZIP has no tests, so skip them there.
-if lfs.attributes("build.lua") and not run("l3build check") then
+if use_l3build and lfs.attributes("build.lua") and not run("l3build check") then
   print("l3build check failed. The differences are in build/l3build/test/*.diff."
     .. " If a change is intended, run l3build save NAME to accept it.")
   ok = false
