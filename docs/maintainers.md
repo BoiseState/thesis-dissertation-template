@@ -370,21 +370,6 @@ skipping anything installed, and builds the sample once. `--verapdf`
 
 ## Known Limitations
 
-- **Code listings:** no syntax highlighting, since listings and minted
-  break tagging. The `code` environment uses tagged verbatim instead.
-- **biblatex:** only partly compatible with tagging, so the samples use
-  BibTeX. As of TeX Live 2026, biblatex builds a PDF that passes PDF/UA-2
-  but warns `Patching footnotes failed`, because the tagging code replaces
-  the footnote commands it patches. Switch when that warning goes away.
-- **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
-  Windows script use TeX Live.
-- **Windows CI:** builds and checks logs but does not run veraPDF.
-- **Missing characters:** LuaTeX cannot stop the build on a character the
-  font lacks (pdfTeX and XeTeX can, with `\tracinglostchars=3`), so a
-  student only sees `Missing character` in the log. `check.lua` fails on
-  it for the samples.
-- **Landscape pages:** pdflscape turns the whole page, so the page number
-  and the 1.5 in binding margin turn with it.
-- **Sample PDFs online:** the [project site](https://boisestate.github.io/thesis-dissertation-template/)
-  links to the samples on the latest release, so it shows the last release,
-  not master. The check workflow's downloads have the PDFs for every push.
+The known limitations are listed under
+[Why LuaLaTeX and Accessible PDFs](README.md#known-limitations), where
+students see them too.

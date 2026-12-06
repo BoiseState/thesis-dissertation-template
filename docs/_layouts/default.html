@@ -52,11 +52,13 @@
       The guides link to the repository README with ../ links, which work on
       GitHub and in the student ZIP but point outside this site. Send them to
       the repository instead. jekyll-relative-links also skips the home page
-      (it comes from README.md), so point its guide links at the .html pages.
+      (it comes from README.md), so point its guide links at the .html pages
+      and links to README.md at the home page.
     {% endcomment %}
     {% assign to_readme = repo | prepend: 'href="' %}
     {% assign to_blob = repo | append: "/blob/HEAD/" | prepend: 'href="' %}
-    {% assign body = content | replace: 'href="../README.md', to_readme | replace: 'href="../', to_blob %}
+    {% assign to_home = '/' | relative_url | prepend: 'href="' %}
+    {% assign body = content | replace: 'href="../README.md', to_readme | replace: 'href="../', to_blob | replace: 'href="README.md', to_home %}
     {% for item in site.nav %}{% unless item.url == "/" %}
       {% assign stem = item.url | remove_first: "/" | remove: ".html" %}
       {% assign from = 'href="' | append: stem | append: ".md" %}
