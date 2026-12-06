@@ -48,7 +48,9 @@ jobs:
           # usually does, and bring everything up to date first.
           & "$bin\initexmf.exe" --admin --set-config-value '[MPM]AutoInstall=1'
           & "$bin\miktex.exe" --admin packages update
-          & "$bin\miktex.exe" --admin packages install latexmk chktex l3build
+          # The class picks its fonts by name, and MiKTeX does not fetch a
+          # font package for a name lookup, so students need these two too.
+          & "$bin\miktex.exe" --admin packages install latexmk chktex l3build tex-gyre tex-gyre-math
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Versions
         run: |

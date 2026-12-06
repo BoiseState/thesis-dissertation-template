@@ -178,6 +178,9 @@ local function lint()
   local pipe = assert(io.popen(cmd))
   local out = pipe:read("a")
   pipe:close()
+  -- MiKTeX prints this when run as an administrator, as on a CI runner. It
+  -- is not a lint warning.
+  out = out:gsub("[^\n]*security risk: running with elevated privileges[^\n]*\n?", "")
   if out:find("%S") then
     io.write(out)
     print("chktex found warnings")
