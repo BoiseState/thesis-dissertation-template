@@ -43,10 +43,15 @@ shows how the samples do against PDF/UA-2.
   fails PDF/UA-2, and minted is listed as incompatible. The `code`
   environment uses tagged verbatim instead. Colored tokens in fancyvrb do
   pass, so a highlighter of our own is possible if upstream stays stuck.
-- **biblatex:** only partly compatible with tagging, so the samples use
-  BibTeX. As of TeX Live 2026, biblatex builds a PDF that passes PDF/UA-2
-  but warns `Patching footnotes failed`, because the tagging code replaces
-  the footnote commands it patches. Switch when that warning goes away.
+- **biblatex:** the samples use BibTeX and natbib, because the LaTeX
+  tagging project lists biblatex as only
+  [partially compatible with tagging](https://latex3.github.io/tagging-project/tagging-status/),
+  with open issues such as
+  [biblatex `reading` style errors (#902)](https://github.com/latex3/tagging-project/issues/902).
+  The class also loads natbib, which biblatex refuses to load beside, so
+  switching means changing the class. Expect biblatex to warn
+  `Patching footnotes failed` too. That comes from setspace redefining the
+  footnote commands, not from tagging, and it shows up with tagging off.
 - **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
   Windows script use TeX Live.
 - **Windows CI:** the template's own Windows test builds the samples and
