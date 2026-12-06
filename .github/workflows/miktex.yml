@@ -59,3 +59,11 @@ jobs:
           perl -v | Select-Object -First 2
       - name: Check
         run: texlua scripts/check.lua --no-verapdf
+      # When a regression test fails, its diff against the TeX Live baseline
+      # shows whether MiKTeX differs in the layout or only in a log line.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: l3build-diffs
+          path: build/l3build/test/*.diff
+          if-no-files-found: ignore
