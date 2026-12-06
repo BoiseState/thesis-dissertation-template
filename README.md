@@ -16,6 +16,11 @@ Section 508 and the ADA Title II rule rely on.
 > The project site has the setup guides for Windows, Mac, Linux, and
 > Overleaf, plus one-click downloads of the template and the sample PDFs.
 
+> [!NOTE]
+> Writing in Word instead? The Graduate College hosts the official Word
+> template on its
+> [Template and Formatting page](https://www.boisestate.edu/graduatecollege-success/thesis-and-dissertation/template-and-formatting/).
+
 ## Samples
 
 From the latest release:
