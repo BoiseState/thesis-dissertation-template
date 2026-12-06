@@ -1,0 +1,59 @@
+name: miktex
+
+# The guides and setup scripts use TeX Live, but some students already have
+# MiKTeX on Windows. This builds and checks everything with a fresh MiKTeX
+# so the Known Limitations note says what really happens. MiKTeX's latexmk
+# needs Perl, which the Windows runner has (Strawberry Perl). veraPDF does
+# not run here, the same as the TeX Live Windows job.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "bsu-cs.cls"
+      - "*.tex"
+      - "scripts/check.lua"
+      - ".github/workflows/miktex.yml"
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  miktex:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install MiKTeX
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = "$env:RUNNER_TEMP\miktexsetup"
+          Invoke-WebRequest https://miktex.org/download/win/miktexsetup-x64.zip -OutFile "$setup.zip"
+          Expand-Archive "$setup.zip" -DestinationPath $setup
+          $repo = "$env:RUNNER_TEMP\miktex-repo"
+          & "$setup\miktexsetup_standalone.exe" --local-package-repository=$repo --package-set=basic download
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$setup\miktexsetup_standalone.exe" --local-package-repository=$repo --package-set=basic --shared=yes install
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bin = 'C:\Program Files\MiKTeX\miktex\bin\x64'
+          $bin | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          # Fetch missing packages without asking, as a student's MiKTeX
+          # usually does, and bring everything up to date first.
+          & "$bin\initexmf.exe" --admin --set-config-value '[MPM]AutoInstall=1'
+          & "$bin\miktex.exe" --admin packages update
+          & "$bin\miktex.exe" --admin packages install latexmk chktex l3build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Versions
+        run: |
+          lualatex --version | Select-Object -First 1
+          latexmk -v | Select-Object -First 2
+          perl -v | Select-Object -First 2
+      - name: Check
+        run: texlua scripts/check.lua --no-verapdf
