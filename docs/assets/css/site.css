@@ -1,0 +1,235 @@
+/* Boise State colors, from boisestate.edu. Orange text on white is only
+   4.5:1, so orange is for bars and accents and the darker orange is used
+   when it carries text. */
+:root {
+  --blue: #0033a0;
+  --blue-dark: #011d80;
+  --orange: #d64309;
+  --orange-dark: #bb3200;
+  --ink: #141827;
+  --muted: #686a76;
+  --line: #dddfe3;
+  --wash: #f6f7f9;
+  --max: 54rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+a { color: var(--blue); text-underline-offset: 0.15em; }
+a:hover { color: var(--orange-dark); }
+a:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--blue);
+  color: #fff;
+  z-index: 10;
+}
+.skip-link:focus { left: 0.5rem; color: #fff; }
+
+/* Header: white, so the full-color logo reads, with an orange rule. */
+.site-header {
+  background: #fff;
+  border-bottom: 4px solid var(--orange);
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.brand:hover { color: var(--blue); }
+.brand-logo { height: 46px; width: auto; flex: none; }
+.brand-title {
+  border-left: 2px solid var(--line);
+  padding-left: 1rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.header-link {
+  flex: none;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Navigation band. */
+.site-nav { background: var(--blue); }
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0 auto;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.site-nav a {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 4px solid transparent;
+}
+.site-nav li:first-child a { padding-left: 0; }
+.site-nav a:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.6); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--orange); }
+
+/* Home page banner. */
+.hero {
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+  color: #fff;
+  padding: 3rem 0 3.25rem;
+}
+.hero h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  color: #fff;
+}
+.hero p { max-width: 42rem; margin: 0 0 1.75rem; font-size: 1.15rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover { background: #fff; color: var(--blue); }
+.button.primary { background: var(--orange-dark); border-color: var(--orange-dark); }
+.button.primary:hover { background: #fff; border-color: #fff; color: var(--orange-dark); }
+
+/* Guide content. */
+.content { padding-top: 2rem; padding-bottom: 3rem; }
+.content h1, .content h2, .content h3, .content h4 {
+  color: var(--blue);
+  line-height: 1.25;
+  margin: 2em 0 0.6em;
+}
+.content > h1:first-child { margin-top: 0.5rem; }
+.content h1 { font-size: 2.1rem; }
+.content h2 {
+  font-size: 1.55rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 3px solid var(--orange);
+}
+.content h3 { font-size: 1.25rem; }
+.content h4 { font-size: 1.05rem; color: var(--ink); }
+
+.content img { max-width: 100%; height: auto; }
+
+code {
+  font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.1em 0.3em;
+}
+pre {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+}
+pre code { background: none; border: 0; padding: 0; font-size: 0.875rem; }
+.highlighter-rouge .highlight { background: none; }
+
+blockquote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--orange);
+  background: var(--wash);
+  color: var(--ink);
+}
+blockquote p { margin: 0.4rem 0; }
+
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--blue); color: #fff; }
+tr:nth-child(even) td { background: var(--wash); }
+
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+/* Footer. */
+.site-footer {
+  background: var(--ink);
+  color: #c2c5cc;
+  border-top: 4px solid var(--orange);
+  font-size: 0.95rem;
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+.footer-logo { height: 31px; width: auto; }
+.site-footer p { margin: 0; flex: 1 1 auto; }
+.site-footer ul {
+  display: flex;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-footer a { color: #fff; }
+.site-footer a:hover { color: #fff; text-decoration-color: var(--orange); }
+
+@media (max-width: 40rem) {
+  body { font-size: 1rem; }
+  .brand-logo { height: 36px; }
+  .brand-title { font-size: 0.95rem; padding-left: 0.75rem; }
+  .brand { gap: 0.75rem; }
+  .site-nav a { padding: 0.6rem 0.6rem; }
+  .site-nav li:first-child a { padding-left: 0; }
+  .hero { padding: 2rem 0 2.25rem; }
+}

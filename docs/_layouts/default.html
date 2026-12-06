@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% assign is_home = false %}{% if page.url == "/" or page.url == "/index.html" %}{% assign is_home = true %}{% endif %}
+  <title>{% if is_home %}{{ site.title }} | Boise State University{% else %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ site.description | strip }}">
+  <link rel="icon" href="{{ '/assets/img/boisestate-b-logo.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+</head>
+<body>
+  {% assign repo = site.github.repository_url | default: "https://github.com/BoiseState/thesis-dissertation-template" %}
+  {% assign latest = repo | append: "/releases/latest/download/" %}
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <img class="brand-logo" src="{{ '/assets/img/boisestate-primarylogo.svg' | relative_url }}" alt="Boise State University" width="150" height="46">
+        <span class="brand-title">{{ site.title }}</span>
+      </a>
+      <a class="header-link" href="{{ repo }}">GitHub</a>
+    </div>
+  </header>
+
+  <nav class="site-nav" aria-label="Guides">
+    <ul class="wrap">
+      {% for item in site.nav %}
+      {% assign active = false %}{% if page.url == item.url %}{% assign active = true %}{% endif %}{% if item.url == "/" and is_home %}{% assign active = true %}{% endif %}
+      <li><a href="{{ item.url | relative_url }}"{% if active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  {% if is_home %}
+  <section class="hero">
+    <div class="wrap">
+      <h1>Write your thesis or dissertation in LaTeX</h1>
+      <p>{{ site.description | strip }} The class follows the Graduate College's Word template and builds a tagged PDF that passes PDF/UA-2.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ latest }}bsu-thesis-template.zip">Download the template (ZIP)</a>
+        <a class="button" href="{{ latest }}bsu-thesis-dissertation-template.pdf">Sample thesis (PDF)</a>
+        <a class="button" href="{{ latest }}bsu-proposal.pdf">Sample proposal (PDF)</a>
+        <a class="button" href="{{ latest }}accessibility-report.pdf">Accessibility report (PDF)</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <main id="main" class="wrap content">
+    {% comment %}
+      The guides link to the repository README with ../ links, which work on
+      GitHub and in the student ZIP but point outside this site. Send them to
+      the repository instead. jekyll-relative-links also skips the home page
+      (it comes from README.md), so point its guide links at the .html pages.
+    {% endcomment %}
+    {% assign to_readme = repo | prepend: 'href="' %}
+    {% assign to_blob = repo | append: "/blob/HEAD/" | prepend: 'href="' %}
+    {% assign body = content | replace: 'href="../README.md', to_readme | replace: 'href="../', to_blob %}
+    {% for item in site.nav %}{% unless item.url == "/" %}
+      {% assign stem = item.url | remove_first: "/" | remove: ".html" %}
+      {% assign from = 'href="' | append: stem | append: ".md" %}
+      {% assign to = 'href="' | append: stem | append: ".html" %}
+      {% assign body = body | replace: from, to %}
+    {% endunless %}{% endfor %}
+    {{ body }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <img class="footer-logo" src="{{ '/assets/img/boisestate-b-logo.svg' | relative_url }}" alt="" width="40" height="31">
+      <p>Boise State University {{ site.title }}</p>
+      <ul>
+        <li><a href="{{ repo }}">Source</a></li>
+        <li><a href="{{ repo }}/releases">Releases</a></li>
+        <li><a href="{{ repo }}/issues">Report a problem</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

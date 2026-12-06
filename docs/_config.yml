@@ -1,0 +1,51 @@
+# GitHub Pages site for the setup guides. The pages workflow builds this
+# folder with Jekyll and deploys it. The guides stay plain markdown so they
+# still read fine on GitHub and in the student ZIP.
+title: Thesis and Dissertation Template
+description: >-
+  LaTeX class and templates for a Boise State thesis, dissertation, project
+  report, or proposal.
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+plugins:
+  - jekyll-github-metadata
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-titles-from-headings
+  - jekyll-default-layout
+
+relative_links:
+  enabled: true
+  collections: false
+
+# Publish only the rendered pages, not copies of the markdown files.
+optional_front_matter:
+  remove_originals: true
+readme_index:
+  remove_originals: true
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Top navigation, in order. url is relative to the site root.
+nav:
+  - title: Home
+    url: /
+  - title: Windows
+    url: /windows.html
+  - title: Mac
+    url: /mac.html
+  - title: Linux
+    url: /linux.html
+  - title: Overleaf
+    url: /overleaf.html
+  - title: Maintainers
+    url: /maintainers.html

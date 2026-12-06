@@ -36,7 +36,7 @@ send students there.
 | `bsu-chicago.bst` | Author-date reference style matching the Word template: `chicagoa.bst` with full first names and the year as "2011." The class loads natbib and sets the citation punctuation and list layout. |
 | `latexmkrc` | Makes `latexmk` and Overleaf build with LuaLaTeX and run BibTeX. |
 | `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
-| `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). |
+| `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). Also the GitHub Pages site (`_config.yml`, `_layouts/`, `assets/`). See [pages.yml](#pagesyml). |
 | `scripts/check.lua` | Builds and checks everything. See [Checks](#checks). |
 | `build.lua`, `testfiles/` | l3build regression tests for the class. See [Regression Tests](#regression-tests). |
 | `scripts/install/` | Setup scripts for student computers. See [Setup Scripts](#setup-scripts). |
@@ -271,6 +271,16 @@ accessibility results table at the top of the release notes. It asks for `conten
 organization caps workflow permissions and the release fails with a 403,
 set **Settings > Actions > General > Workflow permissions** to **Read and
 write permissions**.
+
+### pages.yml
+
+Builds `docs/` with Jekyll and deploys it to GitHub Pages whenever a push
+to master changes `docs/`. The guides stay plain markdown, so they still
+read fine on GitHub and in the student ZIP. The look lives in
+`docs/_layouts/default.html` and `docs/assets/css/site.css`, and the nav
+list is in `docs/_config.yml`. Add a new guide to that list or it will not
+show up in the nav. **Settings > Pages > Source** must be **GitHub
+Actions**.
 
 ## Releasing
 

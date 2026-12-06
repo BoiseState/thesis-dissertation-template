@@ -41,7 +41,8 @@ you are viewing, so they stay current without editing this file.
 ## Getting Started
 
 Step-by-step setup for [Windows](docs/windows.md), [Mac](docs/mac.md),
-[Linux](docs/linux.md), and [Overleaf](docs/overleaf.md).
+[Linux](docs/linux.md), and [Overleaf](docs/overleaf.md). The same guides
+are on the [project site](https://boisestate.github.io/thesis-dissertation-template/).
 
 Setup scripts in `scripts/install/` install TeX Live, VS Code, and LaTeX
 Workshop on Windows (`windows.ps1`), macOS (`mac.sh`), Ubuntu or Debian
