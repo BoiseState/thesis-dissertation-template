@@ -49,7 +49,14 @@ shows how the samples do against PDF/UA-2.
   the footnote commands it patches. Switch when that warning goes away.
 - **MiKTeX:** its latexmk needs a separate Perl install. The guides and the
   Windows script use TeX Live.
-- **Windows CI:** builds and checks logs but does not run veraPDF.
+- **Windows CI:** the template's own Windows test builds the samples and
+  checks the logs but does not run veraPDF. GitHub's Windows machines
+  cannot run the Linux veraPDF image and have no quick way to install it.
+  This does not affect you. veraPDF works on Windows, and the
+  [Windows guide](windows.md) shows how to install it and check your PDF.
+  Every platform builds the PDF with the same LuaLaTeX and class, so the
+  Linux test covers accessibility. The setup script test also runs veraPDF
+  on Windows whenever the setup scripts change.
 - **Missing characters:** LuaTeX cannot stop the build on a character the
   font lacks (pdfTeX and XeTeX can, with `\tracinglostchars=3`), so a
   student only sees `Missing character` in the log. `check.lua` fails on
