@@ -7,6 +7,14 @@ MIN_TL_YEAR=2025
 # The veraPDF version CI uses (the verapdf/cli Docker tag in the workflows).
 VERAPDF_VERSION=1.30.4
 
+# CTAN mirrors to get TeX Live from. mirror.ctan.org sends each request to a
+# mirror near you, but now and then that mirror answers with an error or a
+# bot-check page instead of the file. So try it a few times, then try some
+# big mirrors by name.
+CTAN_MIRRORS="https://mirror.ctan.org https://mirror.ctan.org https://mirror.ctan.org
+  https://mirrors.mit.edu/CTAN https://mirrors.rit.edu/CTAN
+  https://ctan.math.illinois.edu https://mirror.math.princeton.edu/pub/CTAN"
+
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 
@@ -56,6 +64,17 @@ else
   SUDO="sudo"
 fi
 
+# Download a URL to a file, trying again if the network or server fails.
+fetch() {
+  local url="$1" out="$2" try
+  for try in 1 2 3 4; do
+    curl -fsSL --connect-timeout 20 -o "$out" "$url" && return 0
+    echo "Downloading $url failed (try $try of 4)."
+    [ "$try" -lt 4 ] && sleep $((try * 10))
+  done
+  return 1
+}
+
 # Year of the TeX Live that lualatex comes from, or 0 if there is none.
 tl_year() {
   local line
@@ -77,13 +96,26 @@ tl_is_current() {
 # is too old.
 install_texlive_upstream() {
   say "Installing TeX Live from tug.org (about 8 GB, this takes a while)"
-  local work
+  local work mirror url tlnet=""
   work="$(mktemp -d)"
-  curl -fsSL -o "$work/install-tl.tar.gz" \
-    https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
+  # Keep the first mirror that sends a real archive, and have install-tl get
+  # the packages from that same mirror instead of a new random one.
+  for mirror in $CTAN_MIRRORS; do
+    if url="$(curl -fsSL --connect-timeout 20 -w '%{url_effective}' \
+        -o "$work/install-tl.tar.gz" \
+        "$mirror/systems/texlive/tlnet/install-tl-unx.tar.gz")" &&
+      tar -tzf "$work/install-tl.tar.gz" > /dev/null 2>&1; then
+      tlnet="${url%/install-tl-unx.tar.gz}"
+      break
+    fi
+    echo "Could not get the TeX Live installer from $mirror, trying another mirror."
+  done
+  [ -n "$tlnet" ] || die "no CTAN mirror would send the TeX Live installer"
+  echo "Installing from $tlnet"
   tar -xzf "$work/install-tl.tar.gz" -C "$work"
   (cd "$work"/install-tl-2* &&
-    $SUDO perl ./install-tl --no-interaction --scheme=full --paper=letter)
+    $SUDO perl ./install-tl --no-interaction --scheme=full --paper=letter \
+      --repository "$tlnet")
   local tlmgr
   tlmgr="$(ls -d /usr/local/texlive/20*/bin/*/tlmgr | sort | tail -n 1)"
   $SUDO "$tlmgr" path add
@@ -97,8 +129,8 @@ install_verapdf_izpack() {
   say "Installing veraPDF into $HOME/verapdf"
   local work dest="$HOME/verapdf"
   work="$(mktemp -d)"
-  curl -fsSL -o "$work/verapdf.zip" \
-    "https://software.verapdf.org/releases/${VERAPDF_VERSION%.*}/verapdf-greenfield-$VERAPDF_VERSION-installer.zip"
+  fetch "https://software.verapdf.org/releases/${VERAPDF_VERSION%.*}/verapdf-greenfield-$VERAPDF_VERSION-installer.zip" \
+    "$work/verapdf.zip" || die "could not download veraPDF"
   (cd "$work" && unzip -q verapdf.zip)
   cat > "$work/auto-install.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>

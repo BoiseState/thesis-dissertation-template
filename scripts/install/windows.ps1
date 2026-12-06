@@ -24,6 +24,16 @@ $MinYear = 2025
 $VeraPdfVersion = '1.30.4'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
+# CTAN mirrors to get TeX Live from. mirror.ctan.org sends each request to a
+# mirror near you, but now and then that mirror answers with an error or a
+# bot-check page instead of the file. So try it a few times, then try some
+# big mirrors by name.
+$CtanMirrors = @(
+  'https://mirror.ctan.org', 'https://mirror.ctan.org', 'https://mirror.ctan.org',
+  'https://mirrors.mit.edu/CTAN', 'https://mirrors.rit.edu/CTAN',
+  'https://ctan.math.illinois.edu', 'https://mirror.math.princeton.edu/pub/CTAN'
+)
+
 function Say([string]$Message) {
   Write-Host ""
   Write-Host "==> $Message"
@@ -33,6 +43,26 @@ function Say([string]$Message) {
 function Update-SessionPath {
   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
     [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+# Download a URL to a file once. Returns the URL it ended up at after
+# redirects, or nothing if the download failed. Uses the curl.exe that comes
+# with Windows 10 and later, since Invoke-WebRequest in Windows PowerShell
+# 5.1 cannot retry or report the final URL the same way.
+function Save-Url([string]$Url, [string]$OutFile) {
+  $final = & curl.exe -fsSL --connect-timeout 20 -w '%{url_effective}' -o $OutFile $Url
+  if ($LASTEXITCODE -ne 0) { return $null }
+  return $final
+}
+
+# Download a URL to a file, trying again if the network or server fails.
+function Save-UrlWithRetry([string]$Url, [string]$OutFile) {
+  for ($try = 1; $try -le 4; $try++) {
+    if (Save-Url $Url $OutFile) { return }
+    Write-Host "Downloading $Url failed (try $try of 4)."
+    if ($try -lt 4) { Start-Sleep -Seconds (10 * $try) }
+  }
+  throw "could not download $Url"
 }
 
 # Year of the TeX Live that lualatex comes from, or 0 if there is none.
@@ -50,11 +80,27 @@ function Install-TexLive {
   Say 'Installing TeX Live (about 8 GB, this takes an hour or more)'
   $work = Join-Path $env:TEMP "install-tl-$(Get-Random)"
   New-Item -ItemType Directory -Path $work | Out-Null
-  Invoke-WebRequest -Uri 'https://mirror.ctan.org/systems/texlive/tlnet/install-tl.zip' `
-    -OutFile "$work\install-tl.zip"
-  Expand-Archive -Path "$work\install-tl.zip" -DestinationPath $work
+  # Keep the first mirror that sends a real zip, and have install-tl get the
+  # packages from that same mirror instead of a new random one.
+  $tlnet = $null
+  foreach ($mirror in $CtanMirrors) {
+    Get-ChildItem -Path $work | Remove-Item -Recurse -Force
+    $url = Save-Url "$mirror/systems/texlive/tlnet/install-tl.zip" "$work\install-tl.zip"
+    if ($url) {
+      try {
+        Expand-Archive -Path "$work\install-tl.zip" -DestinationPath $work
+        $tlnet = $url -replace '/install-tl\.zip$', ''
+        break
+      } catch {
+        # Not a zip, most likely an error or bot-check page.
+      }
+    }
+    Write-Host "Could not get the TeX Live installer from $mirror, trying another mirror."
+  }
+  if (-not $tlnet) { throw 'no CTAN mirror would send the TeX Live installer' }
+  Write-Host "Installing from $tlnet"
   $dir = Get-ChildItem -Path $work -Directory -Filter 'install-tl-*' | Select-Object -First 1
-  & "$($dir.FullName)\install-tl-windows.bat" -no-gui -no-interaction -scheme full -paper letter
+  & "$($dir.FullName)\install-tl-windows.bat" -no-gui -no-interaction -scheme full -paper letter -repository $tlnet
   if ($LASTEXITCODE -ne 0) { throw "the TeX Live installer failed with exit code $LASTEXITCODE" }
   Remove-Item -Recurse -Force $work
   Update-SessionPath
@@ -86,8 +132,8 @@ function Install-VeraPDF {
   $work = Join-Path $env:TEMP "verapdf-$(Get-Random)"
   New-Item -ItemType Directory -Path $work | Out-Null
   $series = $VeraPdfVersion -replace '\.\d+$', ''
-  Invoke-WebRequest -Uri "https://software.verapdf.org/releases/$series/verapdf-greenfield-$VeraPdfVersion-installer.zip" `
-    -OutFile "$work\verapdf.zip"
+  Save-UrlWithRetry "https://software.verapdf.org/releases/$series/verapdf-greenfield-$VeraPdfVersion-installer.zip" `
+    "$work\verapdf.zip"
   Expand-Archive -Path "$work\verapdf.zip" -DestinationPath $work
   $xml = @"
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
