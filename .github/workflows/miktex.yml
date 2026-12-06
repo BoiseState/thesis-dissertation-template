@@ -65,5 +65,10 @@ jobs:
         if: failure()
         with:
           name: l3build-diffs
-          path: build/l3build/test/*.diff
+          # l3build on Windows compares with fc, so the differences are in
+          # .fc files. The test logs are kept too, to compare by hand.
+          path: |
+            build/l3build/test/*.fc
+            build/l3build/test/*.diff
+            build/l3build/test/*.log
           if-no-files-found: ignore
