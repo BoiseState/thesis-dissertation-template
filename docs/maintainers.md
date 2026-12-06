@@ -5,6 +5,33 @@ This guide is for whoever maintains the template in the
 repository. It explains how the class works, how it is checked, and how to
 release it.
 
+## Contents
+
+- [Getting Started](#getting-started)
+- [What Is in the Repository](#what-is-in-the-repository)
+- [How the Class Works](#how-the-class-works)
+  - [Source of Truth](#source-of-truth)
+  - [Accessibility](#accessibility)
+  - [Fragile Spots](#fragile-spots)
+  - [Measured Values](#measured-values)
+- [Checks](#checks)
+  - [Regression Tests](#regression-tests)
+  - [Zero Warnings](#zero-warnings)
+- [Continuous Integration](#continuous-integration)
+  - [check.yml](#checkyml)
+  - [tl-packages.txt](#tl-packagestxt)
+  - [install-scripts.yml](#install-scriptsyml)
+  - [retry.yml](#retryyml)
+  - [release.yml](#releaseyml)
+  - [pages.yml](#pagesyml)
+  - [Branch Protection](#branch-protection)
+- [Releasing](#releasing)
+  - [From GitHub](#from-github)
+  - [From Your Clone](#from-your-clone)
+  - [After a Release](#after-a-release)
+- [Setup Scripts](#setup-scripts)
+- [Known Limitations](#known-limitations)
+
 ## Getting Started
 
 1. **Turn on the pre-push hook** in your clone:
@@ -13,8 +40,9 @@ release it.
 2. **Keep the Contributors section current.** The README lists the primary
    maintainer's name and email, and the setup guides and the sample's
    Getting Help section send students there.
-3. **Optional: protect master.** In **Settings > Branches**, require the
-   `check` jobs to pass before merging. master is not protected yet.
+3. **Optional: require the checks on master.** master only blocks force
+   pushes today. See [Branch Protection](#branch-protection) for how to
+   require the `check.yml` jobs and what that costs.
 
 ## What Is in the Repository
 
@@ -266,8 +294,9 @@ date in the class, commits, and tags, but does not push. Only after the
 check passes does it push the commit and tag to master and publish. It
 does all of that in one run because a tag pushed from a workflow does not
 start other workflows. The release commit is made by
-`github-actions[bot]`, so master must allow that account to push (it is
-not protected today).
+`github-actions[bot]`, so master must allow that account to push. A
+rule that requires the checks blocks it (see
+[Branch Protection](#branch-protection)).
 
 It asks for `contents: write`. If the organization caps workflow
 permissions and the release fails with a 403, set **Settings > Actions >
@@ -291,6 +320,62 @@ ZIP. The look lives in
 list is in `docs/_config.yml`. Add a new guide to that list or it will not
 show up in the nav. **Settings > Pages > Source** must be **GitHub
 Actions**.
+
+### Branch Protection
+
+master has one ruleset today, `no-force-push`, which blocks force pushes
+and deleting the branch. Nothing makes the checks pass before a change
+lands on master. The pre-push hook covers your own pushes, but a pull
+request can be merged while `check.yml` is still red. To see the rules on
+master right now:
+
+```sh
+gh api repos/BoiseState/thesis-dissertation-template/rules/branches/master
+```
+
+To require the checks:
+
+1. Go to **Settings > Rules > Rulesets**, click **New ruleset > New
+   branch ruleset**, and name it `require-checks`. Do not add the checks
+   to `no-force-push`. A bypass applies to every rule in its ruleset, so
+   the bypass in step 5 would let admins force push to master too.
+2. Under **Target branches**, click **Add target > Include default
+   branch**.
+3. Turn on **Require status checks to pass**, click **Add checks**, and
+   add all four `check.yml` jobs by name:
+   - `check (ubuntu-latest)`
+   - `check (macos-latest)`
+   - `check (windows-latest)`
+   - `check (TeX Live 2025)`
+
+   The search box only suggests checks that ran in the last week. If one
+   is missing, start `check.yml` with **Run workflow** in the Actions tab
+   and try again when it finishes. Leave out the `install-scripts.yml`
+   jobs. They only run when the setup scripts change, so every other pull
+   request would wait on them forever.
+4. Leave **Require branches to be up to date before merging** off. It
+   makes every open pull request rebase and rerun the whole check each
+   time master moves.
+5. Under **Bypass list**, click **Add bypass**, pick **Repository admin**,
+   and set it to **Always allow**. Maintainers push straight to master,
+   and a required check rejects any push whose commit has not already
+   passed it somewhere else. Without the bypass, every push to master
+   fails. Anyone with only the Maintain or Write role is not covered, so
+   they can no longer push to master or release from a clone. Add
+   **Maintain** to the bypass list too if a maintainer has that role.
+6. Set **Enforcement status** to **Active** and click **Save changes**.
+
+Two things change once the rule is on:
+
+- **The Run workflow release stops working.** `release.yml` pushes a
+  brand new release commit to master with the workflow's token. That
+  commit has no check results yet, and GitHub Actions cannot go on the
+  bypass list, so the push is rejected after the build. Release
+  [from your clone](#from-your-clone) instead, or skip this rule.
+- **Renaming a job breaks the rule.** The names in step 3 must match the
+  job names exactly. When the oldest supported TeX Live moves past 2025,
+  `check (TeX Live 2025)` gets a new name and pull requests wait on the
+  old one forever. Update the ruleset in the same change.
 
 ## Releasing
 
