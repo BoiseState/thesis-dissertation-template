@@ -208,6 +208,18 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .verdict p { margin: 0.4rem 0; }
 .verdict.fail { border-left-color: var(--orange-dark); }
 
+/* Sample PDFs in the browser's own viewer. Phones often show only the
+   first page, so each one also has an "Open full screen" link. */
+iframe.pdf {
+  display: block;
+  width: 100%;
+  height: 85vh;
+  min-height: 30rem;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--blue);
+  background: var(--wash);
+}
+
 /* veraPDF reports, one per document, closed until opened. */
 .report {
   border: 1px solid var(--line);

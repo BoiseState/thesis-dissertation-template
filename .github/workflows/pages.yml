@@ -1,7 +1,7 @@
 name: pages
 
 # Build the docs folder with Jekyll and deploy it to GitHub Pages, with the
-# accessibility results from the latest release on the Accessibility page.
+# sample PDFs and accessibility results from the latest release.
 # Settings > Pages > Source must be "GitHub Actions".
 on:
   push:
@@ -48,6 +48,16 @@ jobs:
               cp "$RUNNER_TEMP"/reports/verapdf/*.html docs/reports/
             fi
           fi
+      - name: Add the latest sample PDFs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Release downloads always save to disk, so the Samples page shows
+          # its own copies of the PDFs in the browser's viewer instead.
+          mkdir -p docs/samples
+          gh release download --repo "$GITHUB_REPOSITORY" --dir docs/samples \
+            --pattern bsu-thesis-dissertation-template.pdf \
+            --pattern bsu-proposal.pdf
       - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1
         with:

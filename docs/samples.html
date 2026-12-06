@@ -1,0 +1,31 @@
+---
+title: Samples
+---
+{% comment %}
+  The pages workflow copies the sample PDFs from the latest release into
+  samples/, so the browser can show them here instead of downloading them.
+{% endcomment %}
+{% assign repo = site.github.repository_url | default: "https://github.com/BoiseState/thesis-dissertation-template" %}
+{% assign samples = site.static_files | where_exp: "f", "f.path contains '/samples/'" %}
+<h1>Samples</h1>
+
+<p>These are the sample thesis and proposal from the latest release, built
+from <code>bsu-thesis-dissertation-template.tex</code> and
+<code>bsu-proposal.tex</code>. Each one shows what the template looks like
+and how to use it, so read the text as well as the formatting. Both are
+tagged PDFs that meet PDF/UA-2 (see <a href="{{ '/accessibility.html' | relative_url }}">Accessibility</a>).</p>
+
+{% assign list = "thesis|Thesis and Dissertation Sample|bsu-thesis-dissertation-template.pdf,proposal|Proposal Sample|bsu-proposal.pdf" | split: "," %}
+{% for item in list %}
+{% assign parts = item | split: "|" %}
+{% assign file = '/samples/' | append: parts[2] %}
+{% assign found = samples | where: "path", file | first %}
+<h2 id="{{ parts[0] }}">{{ parts[1] }}</h2>
+{% if found %}
+<p><a href="{{ file | relative_url }}">Open full screen</a> or
+  <a href="{{ file | relative_url }}" download>download the PDF</a>.</p>
+<iframe class="pdf" src="{{ file | relative_url }}" title="{{ parts[1] }} (PDF)" loading="lazy"></iframe>
+{% else %}
+<p>The <a href="{{ repo }}/releases/latest/download/{{ parts[2] }}">latest release</a> has this sample.</p>
+{% endif %}
+{% endfor %}

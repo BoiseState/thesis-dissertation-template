@@ -267,7 +267,10 @@ write permissions**.
 
 Builds `docs/` with Jekyll and deploys it to GitHub Pages whenever a push
 to master changes `docs/` and after every release. Before the build it
-downloads `verapdf-detailed-reports.zip` from the latest release, puts its
+copies the two sample PDFs from the latest release into `docs/samples/`,
+where `docs/samples.html` shows them in the browser's PDF viewer (release
+downloads always save to disk instead). It also downloads
+`verapdf-detailed-reports.zip` from the latest release, puts its
 `results.json` in `docs/_data/accessibility.json` and its HTML reports in
 `docs/reports/`, and `docs/accessibility.html` turns them into the
 Accessibility page. A release from before `results.json` existed has
