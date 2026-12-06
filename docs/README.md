@@ -37,8 +37,12 @@ shows how the samples do against PDF/UA-2.
 
 ### Known Limitations
 
-- **Code listings:** no syntax highlighting, since listings and minted
-  break tagging. The `code` environment uses tagged verbatim instead.
+- **Code listings:** no syntax highlighting yet. Color itself is fine for
+  accessibility, but no highlighter builds a valid tagged PDF as of TeX
+  Live 2026: listings stops with a tagging error, piton builds a PDF that
+  fails PDF/UA-2, and minted is listed as incompatible. The `code`
+  environment uses tagged verbatim instead. Colored tokens in fancyvrb do
+  pass, so a highlighter of our own is possible if upstream stays stuck.
 - **biblatex:** only partly compatible with tagging, so the samples use
   BibTeX. As of TeX Live 2026, biblatex builds a PDF that passes PDF/UA-2
   but warns `Patching footnotes failed`, because the tagging code replaces
