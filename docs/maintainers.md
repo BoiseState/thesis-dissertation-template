@@ -54,6 +54,7 @@ release it.
 | `references.bib` | Example bibliography used by both samples. |
 | `bsu-chicago.bst` | Author-date reference style matching the Word template: `chicagoa.bst` with full first names and the year as "2011." The class loads natbib and sets the citation punctuation and list layout. |
 | `latexmkrc` | Makes `latexmk` and Overleaf build with LuaLaTeX and run BibTeX. |
+| `.vscode/` | Recommends LaTeX Workshop and makes it build with `latexmk`. Without it, LaTeX Workshop obeys the `% !TEX program` line and runs one `lualatex` pass with no BibTeX. Ships in the student ZIP. |
 | `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
 | `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). Also the GitHub Pages site (`_config.yml`, `_layouts/`, `assets/`). See [pages.yml](#pagesyml). |
 | `scripts/check.lua` | Builds and checks everything. See [Checks](#checks). |

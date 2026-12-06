@@ -72,7 +72,9 @@ If you installed MacTeX a while ago, update it with **TeX Live Utility** or
   **Typeset > BibTeX** once after you add citations, then typeset again.
 - [Visual Studio Code](https://code.visualstudio.com) with the [LaTeX
   Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
-  extension builds with latexmk by default, which handles BibTeX for you.
+  extension. Open the template folder in VS Code and it offers to install
+  the extension. The folder's `.vscode` settings make it build with
+  latexmk, which handles BibTeX for you, every time you save.
 
 ## 3. Build
 

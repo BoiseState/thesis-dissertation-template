@@ -99,7 +99,9 @@ guide](https://tug.org/texlive/quickinstall.html) has more detail.
 Any editor works, since `make` does the build. [Visual Studio
 Code](https://code.visualstudio.com) with the LaTeX Workshop extension,
 [TeXstudio](https://www.texstudio.org), Kile, Emacs with AUCTeX, and Vim
-with VimTeX all work well. In TeXstudio or Kile, set the build to
+with VimTeX all work well. Open the template folder in VS Code and it
+offers to install LaTeX Workshop, and the folder's `.vscode` settings make
+it build with latexmk. In TeXstudio or Kile, set the build to
 **Latexmk** so it reads `latexmkrc`.
 
 ## 3. Build

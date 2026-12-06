@@ -66,8 +66,9 @@ Any editor works because `latexmk` does the build. Two good options:
 
 - [Visual Studio Code](https://code.visualstudio.com) with the [LaTeX
   Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
-  extension. It builds with latexmk by default and shows the PDF next to
-  your source every time you save.
+  extension. Open the template folder in VS Code and it offers to install
+  the extension. The folder's `.vscode` settings make it build with
+  latexmk, and it shows the PDF next to your source every time you save.
 - [TeXstudio](https://www.texstudio.org). Go to **Options > Configure
   TeXstudio > Build** and set **Build & View** to use **Latexmk**. The
   templates also start with `% !TEX program = lualatex`, which TeXstudio

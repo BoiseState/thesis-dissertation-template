@@ -1,0 +1,21 @@
+{
+  // The templates start with "% !TEX program = lualatex" for TeXstudio and
+  // TeXShop. LaTeX Workshop reads that line too and then runs a single
+  // lualatex pass with no BibTeX, so citations and references never settle.
+  // Ignore it here and build with latexmk, which reads latexmkrc.
+  "latex-workshop.latex.build.enableMagicComments": false,
+
+  // latexmk with no -pdf flag, so latexmkrc picks LuaLaTeX, runs BibTeX,
+  // and repeats until the tagged PDF settles. The other flags let LaTeX
+  // Workshop jump between the source and the PDF and show errors inline.
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": ["-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    { "name": "latexmk (LuaLaTeX from latexmkrc)", "tools": ["latexmk"] }
+  ]
+}

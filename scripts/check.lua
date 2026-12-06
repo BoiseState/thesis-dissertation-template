@@ -68,6 +68,8 @@ local student_files = {
   "LICENSE",
   "Makefile",
   ".chktexrc",
+  ".vscode/extensions.json",
+  ".vscode/settings.json",
   "scripts/README.md",
   "scripts/check.lua",
   "docs/maintainers.md",
@@ -462,8 +464,9 @@ local function package(pdfs)
   local dir = "build/" .. name
   -- Start empty, so a file dropped from student_files does not linger.
   remove_tree(dir)
-  for _, d in ipairs({ dir, dir .. "/figures", dir .. "/docs",
-                       dir .. "/scripts", dir .. "/scripts/install" }) do
+  for _, d in ipairs({ dir, dir .. "/.vscode", dir .. "/figures",
+                       dir .. "/docs", dir .. "/scripts",
+                       dir .. "/scripts/install" }) do
     lfs.mkdir(d)
   end
   for _, file in ipairs(student_files) do
