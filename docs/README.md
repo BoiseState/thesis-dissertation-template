@@ -69,8 +69,15 @@ shows how the samples do against PDF/UA-2.
   font lacks (pdfTeX and XeTeX can, with `\tracinglostchars=3`), so a
   student only sees `Missing character` in the log. `check.lua` fails on
   it for the samples.
-- **Landscape pages:** pdflscape turns the whole page, so the page number
-  and the 1.5 in binding margin turn with it.
+- **Landscape pages:** the Graduate College's Word template contradicts
+  itself. Its instructions say a landscape page gets a 1.5 in top margin
+  and 1 in on the other sides, but its own landscape page has a 1.5 in
+  left margin and a 1 in top. The class follows the written rule on odd
+  pages: pdflscape turns only the content, so the 1.5 in binding margin
+  ends up at the top, and the page number prints sideways on the right
+  edge, the same as Word's. On even pages with `twoside`, the 1.5 in ends
+  up at the bottom instead. We are asking the Graduate College which
+  layout they want.
 
 ## The Word Template
 
