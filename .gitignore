@@ -35,3 +35,6 @@ Thumbs.db
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Word lock files, made while a document is open
+~$*
