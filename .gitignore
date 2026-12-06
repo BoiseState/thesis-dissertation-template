@@ -31,3 +31,6 @@ Thumbs.db
 /docs/_data/accessibility.json
 /docs/reports/
 /docs/samples/
+
+# Claude Code agent worktrees
+.claude/worktrees/
