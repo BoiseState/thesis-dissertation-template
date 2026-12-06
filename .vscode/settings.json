@@ -17,5 +17,12 @@
   ],
   "latex-workshop.latex.recipes": [
     { "name": "latexmk (LuaLaTeX from latexmkrc)", "tools": ["latexmk"] }
-  ]
+  ],
+
+  // Underline chktex warnings while you type. LaTeX Workshop finds
+  // .chktexrc on its own. Its default flags (-wall and others) turn on
+  // rules that .chktexrc and scripts/check.lua leave off, so pass only -q
+  // to match the template's check.
+  "latex-workshop.linting.chktex.enabled": true,
+  "latex-workshop.linting.chktex.exec.args": ["-q"]
 }

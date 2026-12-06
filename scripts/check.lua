@@ -89,6 +89,7 @@ local student_files = {
   "docs/mac.md",
   "docs/linux.md",
   "docs/overleaf.md",
+  "docs/vscode.md",
   "scripts/install/common.sh",
   "scripts/install/mac.sh",
   "scripts/install/ubuntu.sh",

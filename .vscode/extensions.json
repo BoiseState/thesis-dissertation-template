@@ -1,4 +1,9 @@
 {
-  // VS Code offers to install these when you open the template folder.
-  "recommendations": ["James-Yu.latex-workshop"]
+  // VS Code offers to install these when you open the template folder:
+  // LaTeX Workshop builds and shows the PDF, and Code Spell Checker
+  // underlines typos (it understands LaTeX commands).
+  "recommendations": [
+    "James-Yu.latex-workshop",
+    "streetsidesoftware.code-spell-checker"
+  ]
 }

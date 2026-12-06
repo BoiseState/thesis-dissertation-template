@@ -45,6 +45,8 @@ nav:
     url: /mac.html
   - title: Linux
     url: /linux.html
+  - title: VS Code
+    url: /vscode.html
   - title: Overleaf
     url: /overleaf.html
   - title: Samples

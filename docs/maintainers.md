@@ -54,7 +54,7 @@ release it.
 | `references.bib` | Example bibliography used by both samples. |
 | `bsu-chicago.bst` | Author-date reference style matching the Word template: `chicagoa.bst` with full first names and the year as "2011." The class loads natbib and sets the citation punctuation and list layout. |
 | `latexmkrc` | Makes `latexmk` and Overleaf build with LuaLaTeX and run BibTeX. |
-| `.vscode/` | Recommends LaTeX Workshop and makes it build with `latexmk`. Without it, LaTeX Workshop obeys the `% !TEX program` line and runs one `lualatex` pass with no BibTeX. Ships in the student ZIP. |
+| `.vscode/` | Recommends LaTeX Workshop and makes it build with `latexmk`. Without it, LaTeX Workshop obeys the `% !TEX program` line and runs one `lualatex` pass with no BibTeX. Also recommends Code Spell Checker and turns on chktex while typing, with only `-q` so it matches `check.lua`. Ships in the student ZIP. |
 | `figures/` | Example figure (`points-by-team.pdf`) and its pgfplots source. |
 | `docs/` | Student setup guides, this guide, and the Graduate College Word template (`.dotm`). Also the GitHub Pages site (`_config.yml`, `_layouts/`, `assets/`). See [pages.yml](#pagesyml). |
 | `scripts/check.lua` | Builds and checks everything. See [Checks](#checks). |
@@ -209,9 +209,9 @@ Suppress a warning only when it is wrong, and say why next to it:
   adds one that flags the code environment), so lint results match
   everywhere.
 
-LaTeX Workshop runs chktex while you type if you turn on
-`latex-workshop.linting.chktex.enabled`, and it reads the same
-`.chktexrc`.
+LaTeX Workshop runs chktex while you type (`.vscode/settings.json` turns
+it on) and reads the same `.chktexrc`. Its default flags include `-wall`,
+which turns on a rule the check leaves off, so the settings pass only `-q`.
 
 Install veraPDF with `brew install verapdf` on a Mac, or
 `scripts/install/<platform> --verapdf` elsewhere. `make check` and the

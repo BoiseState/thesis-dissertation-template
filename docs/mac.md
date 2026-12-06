@@ -74,7 +74,7 @@ If you installed MacTeX a while ago, update it with **TeX Live Utility** or
   Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
   extension. Open the template folder in VS Code and it offers to install
   the extension. The folder's `.vscode` settings make it build with
-  latexmk, which handles BibTeX for you, every time you save.
+  latexmk, which handles BibTeX for you, every time you save. See [Writing in VS Code](vscode.md).
 
 ## 3. Build
 
