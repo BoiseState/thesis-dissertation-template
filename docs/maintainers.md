@@ -266,7 +266,12 @@ write permissions**.
 ### pages.yml
 
 Builds `docs/` with Jekyll and deploys it to GitHub Pages whenever a push
-to master changes `docs/`. The guides stay plain markdown, so they still
+to master changes `docs/` and after every release. Before the build it
+downloads `verapdf-detailed-reports.zip` from the latest release, puts its
+`results.json` in `docs/_data/accessibility.json` and its HTML reports in
+`docs/reports/`, and `docs/accessibility.html` turns them into the
+Accessibility page. A release from before `results.json` existed has
+none, so the page says the results come with the next release. The guides stay plain markdown, so they still
 read fine on GitHub and in the student ZIP. The look lives in
 `docs/_layouts/default.html` and `docs/assets/css/site.css`, and the nav
 list is in `docs/_config.yml`. Add a new guide to that list or it will not

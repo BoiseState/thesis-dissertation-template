@@ -26,3 +26,7 @@ Thumbs.db
 
 # Variant builds and the student ZIP from scripts/check.lua
 /build/
+
+# Filled in by the pages workflow from the latest release
+/docs/_data/accessibility.json
+/docs/reports/

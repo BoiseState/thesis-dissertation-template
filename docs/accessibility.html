@@ -1,0 +1,79 @@
+---
+title: Accessibility
+---
+{% comment %}
+  The pages workflow fills site.data.accessibility (results.json) and
+  reports/ (the veraPDF HTML reports) from the latest release.
+{% endcomment %}
+{% assign a = site.data.accessibility %}
+{% assign repo = site.github.repository_url | default: "https://github.com/BoiseState/thesis-dissertation-template" %}
+<h1>Accessibility</h1>
+
+<p>Every release checks the sample PDFs against PDF/UA-2 (ISO 14289-2), the
+accessibility standard for PDF files. A PDF that meets it works with screen
+readers and other assistive technology: its headings, lists, tables,
+figures, and reading order are marked so the software can follow them, and
+every figure has a text description.</p>
+
+{% if a %}
+{% assign all_ok = true %}
+{% for d in a.documents %}{% unless d.ok %}{% assign all_ok = false %}{% endunless %}{% endfor %}
+<div class="verdict{% unless all_ok %} fail{% endunless %}">
+  <p><strong>{% if all_ok %}Every sample PDF meets PDF/UA-2.{% else %}Some sample PDFs do not meet PDF/UA-2 yet. Their reports list the rules they break.{% endif %}</strong></p>
+  <p>Results for <a href="{{ repo }}/releases/latest">{{ a.release }}</a>, checked {{ a.checked }} with {{ a.verapdf }}, the free checker from the PDF Association.</p>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Document</th>
+      <th scope="col">Meets PDF/UA-2</th>
+      <th scope="col" class="num">Checks passed</th>
+      <th scope="col" class="num">Checks failed</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in a.documents %}
+    <tr>
+      <th scope="row">{{ d.title }}</th>
+      <td>{% if d.ok %}Yes{% else %}<strong>No</strong>{% endif %}</td>
+      <td class="num">{{ d.passed_checks_text }}</td>
+      <td class="num">{{ d.failed_checks_text }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p>A check is one test of one rule against one part of the PDF, so a longer
+document runs more checks.</p>
+
+<h2>veraPDF Reports</h2>
+
+<p>Open a document to see veraPDF's summary report, which lists any rules
+the PDF breaks. The full report lists every rule veraPDF checked, passed or
+failed, and is about 1 MB.</p>
+
+{% for d in a.documents %}
+{% assign summary = '/reports/' | append: d.report | append: '-summary.html' | relative_url %}
+{% assign verbose = '/reports/' | append: d.report | append: '-verbose.html' | relative_url %}
+<details class="report">
+  <summary>{{ d.title }}: {% if d.ok %}meets PDF/UA-2{% else %}does not meet PDF/UA-2{% endif %}</summary>
+  <iframe src="{{ summary }}" title="veraPDF summary report for {{ d.title }}" loading="lazy"></iframe>
+  <p><a href="{{ summary }}">Open the summary on its own page</a> or
+    <a href="{{ verbose }}">open the full report</a>.</p>
+</details>
+{% endfor %}
+{% else %}
+<div class="verdict">
+  <p><strong>Results show up here after the next release.</strong></p>
+  <p>Until then, the <a href="{{ repo }}/releases/latest">latest release</a> has the veraPDF reports.</p>
+</div>
+{% endif %}
+
+<h2>Check Your Own PDF</h2>
+
+<p>The setup guides for <a href="{{ '/windows.html#4-check-accessibility-optional' | relative_url }}">Windows</a>,
+<a href="{{ '/mac.html#4-check-accessibility-optional' | relative_url }}">Mac</a>,
+<a href="{{ '/linux.html#4-check-accessibility-optional' | relative_url }}">Linux</a>, and
+<a href="{{ '/overleaf.html#4-check-accessibility-optional' | relative_url }}">Overleaf</a>
+show how to run the same check on your thesis.</p>

@@ -14,7 +14,8 @@
 -- for people who are not LaTeX or PDF experts: build/accessibility-report.pdf
 -- (itself a tagged PDF that gets the same check) and the same table in
 -- Markdown in build/accessibility-summary.md, which a release puts at the top
--- of its notes. In GitHub Actions the check also adds a table of the veraPDF
+-- of its notes, and as JSON in build/verapdf/results.json for the project
+-- site. In GitHub Actions the check also adds a table of the veraPDF
 -- results to the run's summary page.
 --
 -- It runs the class's regression tests (l3build check, tests in testfiles/),
@@ -325,6 +326,42 @@ local function write_summary_md(results, version)
   write("build/accessibility-summary.md", table.concat(lines, "\n") .. "\n")
 end
 
+local function json_string(text)
+  return '"' .. text:gsub('[%c"\\]', function(c)
+    return string.format("\\u%04x", c:byte())
+  end) .. '"'
+end
+
+-- Writes build/verapdf/results.json: the same results for the project
+-- site. It goes out in verapdf-detailed-reports.zip next to the HTML
+-- reports, and the pages workflow reads it from the latest release.
+local function write_results_json(results, version)
+  local docs = {}
+  for _, r in ipairs(results) do
+    local stem = r.pdf:gsub("^build/", ""):gsub("%.pdf$", "")
+    docs[#docs + 1] = string.format(
+      '    {"title": %s, "file": %s, "report": %s, "ok": %s, '
+        .. '"passed_checks": %d, "failed_checks": %d, '
+        .. '"passed_rules": %d, "failed_rules": %d, '
+        .. '"passed_checks_text": %s, "failed_checks_text": %s}',
+      json_string(pdf_title(r.pdf)), json_string(r.pdf), json_string(stem),
+      tostring(r.ok), r.passed_checks, r.failed_checks, r.passed_rules,
+      r.failed_rules, json_string(thousands(r.passed_checks)),
+      json_string(thousands(r.failed_checks)))
+  end
+  write(reports_dir .. "/results.json", table.concat({
+    "{",
+    '  "release": ' .. json_string(release_name()) .. ",",
+    '  "checked": ' .. json_string(today()) .. ",",
+    '  "verapdf": ' .. json_string(version) .. ",",
+    '  "documents": [',
+    table.concat(docs, ",\n"),
+    "  ]",
+    "}",
+    "",
+  }, "\n"))
+end
+
 -- Writes and builds build/accessibility-report.pdf, a one-page report of
 -- the results in plain words. It is tagged like the templates, so it gets
 -- the same checks. Returns whether it built cleanly.
@@ -514,6 +551,7 @@ if use_verapdf then
   if make_reports then
     local version = verapdf_version()
     write_summary_md(results, version)
+    write_results_json(results, version)
     if write_report(results, version) then
       ok = verapdf("build/accessibility-report.pdf", true).ok and ok
     else

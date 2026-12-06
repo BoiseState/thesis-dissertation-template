@@ -1,6 +1,7 @@
 name: pages
 
-# Build the docs folder with Jekyll and deploy it to GitHub Pages.
+# Build the docs folder with Jekyll and deploy it to GitHub Pages, with the
+# accessibility results from the latest release on the Accessibility page.
 # Settings > Pages > Source must be "GitHub Actions".
 on:
   push:
@@ -8,6 +9,10 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/pages.yml"
+  # A new release has new accessibility results.
+  workflow_run:
+    workflows: [release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,10 +27,27 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - name: Add the latest accessibility results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Releases from before results.json existed have none, and the
+          # Accessibility page says the results come with the next release.
+          zip="$RUNNER_TEMP/verapdf-detailed-reports.zip"
+          if gh release download --repo "$GITHUB_REPOSITORY" \
+              --pattern verapdf-detailed-reports.zip --output "$zip"; then
+            unzip -q "$zip" -d "$RUNNER_TEMP/reports"
+            if [ -f "$RUNNER_TEMP/reports/verapdf/results.json" ]; then
+              mkdir -p docs/_data docs/reports
+              cp "$RUNNER_TEMP/reports/verapdf/results.json" docs/_data/accessibility.json
+              cp "$RUNNER_TEMP"/reports/verapdf/*.html docs/reports/
+            fi
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1
         with:

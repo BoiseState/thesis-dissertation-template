@@ -194,6 +194,41 @@ th, td {
 }
 th { background: var(--blue); color: #fff; }
 tr:nth-child(even) td { background: var(--wash); }
+tbody th { background: none; color: var(--ink); font-weight: 600; }
+tr:nth-child(even) th { background: var(--wash); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Accessibility verdict: blue when every PDF passes, orange when not. */
+.verdict {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 6px solid var(--blue);
+  background: var(--wash);
+}
+.verdict p { margin: 0.4rem 0; }
+.verdict.fail { border-left-color: var(--orange-dark); }
+
+/* veraPDF reports, one per document, closed until opened. */
+.report {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin: 0.75rem 0;
+}
+.report summary {
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+.report[open] summary { border-bottom: 1px solid var(--line); }
+.report iframe {
+  display: block;
+  width: 100%;
+  height: 34rem;
+  border: 0;
+  background: #fff;
+}
+.report p { margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--line); }
 
 hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 

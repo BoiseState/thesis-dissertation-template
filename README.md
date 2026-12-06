@@ -24,10 +24,9 @@ From the latest release:
 - [Proposal sample (PDF)](../../releases/latest/download/bsu-proposal.pdf)
 - [Student download (ZIP)](../../releases/latest/download/bsu-thesis-template.zip): the files you need
   to write, the setup guides, and the setup scripts
-- [Accessibility report (PDF)](../../releases/latest/download/accessibility-report.pdf): one page,
-  in plain words, saying whether each sample meets PDF/UA-2
-- [Detailed accessibility reports (ZIP)](../../releases/latest/download/verapdf-detailed-reports.zip):
-  veraPDF's summary and verbose HTML reports for the samples
+- [Accessibility results](https://boisestate.github.io/thesis-dissertation-template/accessibility.html):
+  whether each sample meets PDF/UA-2, in plain words, with veraPDF's
+  reports for each one
 
 These links always point at the newest release of whichever repository
 you are viewing, so they stay current without editing this file.
@@ -147,7 +146,7 @@ with `bsu-thesis-template.zip` (just the files a student needs, the setup
 guides, and the sample PDFs), `accessibility-report.pdf` (whether each
 sample meets PDF/UA-2, in plain words), and `verapdf-detailed-reports.zip`
 (veraPDF's own reports). The same results go at the top of the release
-notes. Every CI run also keeps the detailed reports as a download.
+notes and on the project site's Accessibility page. Every CI run also keeps the detailed reports as a download.
 The links under Samples point at the newest release's files by name, so keep
 those file names the same.
 
