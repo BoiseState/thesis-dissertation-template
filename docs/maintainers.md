@@ -146,9 +146,9 @@ texlua scripts/check.lua
 ```
 
 This runs the class's regression tests, lints the class, the samples, and
-the figure source with chktex, builds both samples and three variants with
+the figure source with chktex, builds both samples and four variants with
 other class options (`dissertation,oneside`, `project` with a Creative
-Commons license, and `dissertation,proposal`), fails on any warning in the
+Commons license, `thesis,classic`, and `dissertation,proposal`), fails on any warning in the
 final build logs, and validates every PDF with veraPDF against PDF/UA-2. The
 variants are defined at the top of `check.lua`. Add one there when you add a
 class option.

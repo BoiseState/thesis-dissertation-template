@@ -9,6 +9,8 @@
 %   thesis (default), dissertation, project  type of document
 %   proposal                                  build a proposal instead
 %   twoside (default), oneside                mirrored or fixed margins
+%   classic                                   the look of the class before
+%                                             it followed the Word template
 % Any other option is an error, so a typo does not go unnoticed.
 
 % chktex lints document text, so some of its warnings do not fit class code:
@@ -31,12 +33,13 @@
 \newcommand\bsu@doctype{thesis}
 \newif\ifbsu@proposal
 \newcommand\bsu@sides{twoside}
+\newif\ifbsu@classic
 \ExplSyntaxOn
 \cs_new_protected:Npn \bsu@unknownoption
   {
     \ClassError { bsu-cs } { Unknown~option~`\l_keys_key_str' }
       { The~options~are~thesis,~dissertation,~project,~proposal,~twoside,~ % chktex 39 (expl3 spacing)
-        and~oneside. }
+        oneside,~and~classic. }
   }
 \ExplSyntaxOff
 \DeclareKeys{
@@ -46,6 +49,7 @@
   proposal.code = \bsu@proposaltrue,
   twoside.code = \renewcommand\bsu@sides{twoside},
   oneside.code = \renewcommand\bsu@sides{oneside},
+  classic.code = \bsu@classictrue,
   unknown.code = \bsu@unknownoption,
 }
 \ProcessKeyOptions
@@ -59,15 +63,22 @@
     accessible.}}
 
 %% Fonts: a Times-style serif for text and math (Graduate College requires a
-%% 12 pt serif font and prefers Times New Roman). amsmath must come before
-%% unicode-math.
+%% 12 pt serif font and prefers Times New Roman), or Latin Modern, the
+%% OpenType version of Computer Modern, with the classic option. amsmath
+%% must come before unicode-math.
 
 \RequirePackage{amsmath}
 \RequirePackage{fontspec}
 \RequirePackage{unicode-math}
-\setmainfont{TeX Gyre Termes}
-\setmathfont{TeX Gyre Termes Math}
-\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\ifbsu@classic
+  \setmainfont{Latin Modern Roman}
+  \setmathfont{Latin Modern Math}
+  \setmonofont{Latin Modern Mono}
+\else
+  \setmainfont{TeX Gyre Termes}
+  \setmathfont{TeX Gyre Termes Math}
+  \setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\fi
 
 %% Page layout: 1.5 in binding margin, 1 in elsewhere. Page numbers sit
 %% 0.5 in from the page edge, as in the Word template.
@@ -235,7 +246,7 @@
     \vspace*{65pt}% capitals of the title start 2.25 in from the top
     % Tag the title as the document's Title so screen readers announce it.
     \tagstructbegin{tag=Title}%
-    \MakeUppercase{\bsu@title}\par
+    {\ifbsu@classic\bfseries\fi\MakeUppercase{\bsu@title}\par}
     \tagstructend
     by\par
     \bsu@author\par
@@ -408,6 +419,21 @@
 \renewcommand\@makeschapterhead[1]{%
   \vspace*{\bsu@headdrop}%
   {\centering\normalfont\MakeUppercase{#1}\par}}
+% Classic: bold, with "CHAPTER 1" (or "APPENDIX A") on its own line above
+% the title, and a blank line under the heading.
+\ifbsu@classic
+  \renewcommand\@makechapterhead[1]{%
+    \vspace*{\bsu@headdrop}%
+    {\centering\normalfont\bfseries
+      \MakeUppercase{\chaptername\ \thechapter}\par
+      \vspace{\baselineskip}%
+      \MakeUppercase{#1}\par}%
+    \vspace{\baselineskip}}
+  \renewcommand\@makeschapterhead[1]{%
+    \vspace*{\bsu@headdrop}%
+    {\centering\normalfont\bfseries\MakeUppercase{#1}\par}%
+    \vspace{\baselineskip}}
+\fi
 
 % Front matter heading listed in the table of contents.
 \newcommand\bsu@frontheading[1]{%
@@ -452,6 +478,21 @@
   \bsu@ulheading\bsu@@subsubsection{0.5in}{#1}{#2}{#3}}
 \RenewDocumentCommand\paragraph{s o m}{%
   \bsu@ulheading\bsu@@paragraph{0.5in}{#1}{#2}{#3}}
+
+% Classic: numbered, bold, and left aligned, as in the standard book class,
+% with sections and subsections in the table of contents.
+\ifbsu@classic
+  \setcounter{secnumdepth}{2}
+  \setcounter{tocdepth}{2}
+  \renewcommand\section{\@startsection{section}{1}{\z@}%
+    {-1ex\@plus -.5ex\@minus -.2ex}{1sp}{\normalfont\large\bfseries}}
+  \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+    {-1ex\@plus -.5ex\@minus -.2ex}{1sp}{\normalfont\bfseries}}
+  \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+    {-1ex\@plus -.5ex\@minus -.2ex}{1sp}{\normalfont\bfseries}}
+  \renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+    {1ex\@plus .5ex\@minus .2ex}{-1em}{\normalfont\bfseries}}
+\fi
 
 %% Front matter sections -----------------------------------------------------
 
@@ -545,6 +586,34 @@
 \newcommand\bsu@floatline[4]{%
   \bsu@tocline{1}{0pt}{1in}{\makebox[1in][l]{#1~#3}#4}{#2}}
 
+% Classic: entries are numbered ("1.2  Title") and blue. Chapter and front
+% matter entries are bold, with front matter in capitals. Only the table of
+% contents and the lists are blue; links in the text stay black, since a
+% link marked by color alone does not stand out enough from black text.
+\ifbsu@classic
+  \definecolor{bsutoclink}{rgb}{0,0,1}
+  % {level}{indent}{number width}{font}{page}{number}{text}
+  \newcommand\bsu@classicline[7]{%
+    \bsu@tocline{#1}{#2}{#3}%
+      {{#4\color{bsutoclink}\makebox[#3][l]{#6}#7}}{{#4#5}}}
+  \renewcommand*\l@chapter[2]{%
+    \addvspace{0.5\baselineskip}%
+    \bsu@splitentry{\bsu@classicchapter{#2}}{#1}}
+  \newcommand\bsu@classicchapter[3]{%
+    \ifx\relax#2\relax
+      \bsu@classicline{0}{0pt}{0pt}{\bfseries}{#1}{}{\MakeUppercase{#3}}%
+    \else
+      \bsu@classicline{0}{0pt}{1.5em}{\bfseries}{#1}{#2}{#3}%
+    \fi}
+  \renewcommand*\l@section[2]{%
+    \bsu@splitentry{\bsu@classicline{1}{1.5em}{2.3em}{}{#2}}{#1}}
+  \renewcommand*\l@subsection[2]{%
+    \bsu@splitentry{\bsu@classicline{2}{3.8em}{3.2em}{}{#2}}{#1}}
+  \renewcommand*\l@figure[2]{%
+    \bsu@splitentry{\bsu@classicline{1}{0pt}{2.3em}{}{#2}}{#1}}
+  \let\l@table\l@figure
+\fi
+
 %% Captions: bold. Figure captions are centered and go below the figure.
 %% Table captions are left aligned, go above the table, and put the title at
 %% 1 in with a hanging indent, as in the Word template.
@@ -559,7 +628,14 @@
     \vskip\abovecaptionskip
     \UseTaggingSocket{caption/begin}{\@current@float@struct}%
     {\normalfont\bfseries\singlespacing
-      \ifx\@captype\bsu@figuretype
+      \ifbsu@classic
+        % Classic: "Figure 1.1: Title", centered.
+        \centering
+        \UseTaggingSocket{caption/label/begin}%
+        #1:%
+        \UseTaggingSocket{caption/label/end}%
+        \space
+      \else\ifx\@captype\bsu@figuretype
         % Figure: centered, with a space after the number.
         \centering
         \UseTaggingSocket{caption/label/begin}%
@@ -572,7 +648,7 @@
         \UseTaggingSocket{caption/label/begin}%
         \noindent\hspace*{-1in}\makebox[1in][l]{#1}%
         \UseTaggingSocket{caption/label/end}%
-      \fi
+      \fi\fi
       \UseTaggingSocket{para/begin}%
       #2\par}%
     \UseTaggingSocket{caption/end}%
@@ -594,8 +670,13 @@
       \AssignTaggingSocketPlug{parbox/after}{noop}%
     \fi
     \hbox to\z@{\parbox[t]{\linewidth}{%
-      \reset@font\bfseries\raggedright\setlength\leftskip{1in}%
-      \noindent#1{\hspace*{-1in}\makebox[1in][l]{#2}}#3%
+      \reset@font\bfseries
+      \ifbsu@classic
+        \centering\noindent#1{#2: }#3%
+      \else
+        \raggedright\setlength\leftskip{1in}%
+        \noindent#1{\hspace*{-1in}\makebox[1in][l]{#2}}#3%
+      \fi
       \endgraf\vskip\baselineskip}%
     \hss}}}
 % Done at \begin{document}, after the tagging code has patched longtable.
@@ -628,18 +709,48 @@
    \begin{verbatim}}
   {}
 
+% Classic: the code sits on a light gray background. The verbatim is set in
+% a \vbox and then put on the gray in an \hbox, so no extra paragraph or
+% box structure ends up around the code in the tags.
+\ifbsu@classic
+  \definecolor{bsucodebg}{gray}{0.94}
+  \newsavebox\bsu@codebox
+  \renewcommand\bsu@endcode{%
+    \par\egroup
+    \hbox{\fboxsep=4pt\colorbox{bsucodebg}{\box\bsu@codebox}}%
+    \caption{\bsu@codecaption}\end{figure}} % chktex 10
+  \RenewDocumentEnvironment{code}{O{htbp} m}
+    {\begin{figure}[#1]%
+     \def\bsu@codecaption{#2}%
+     \setbox\bsu@codebox\vbox\bgroup
+     \hsize=\dimexpr\linewidth-8pt\relax \linewidth=\hsize
+     \let\@xverbatim\bsu@xcode
+     \begin{verbatim}}
+    {}
+\fi
+
 %% Appendices ------------------------------------------------------------------
 %
 % Each appendix gets a page with just "APPENDIX A", and the title (given to
 % \chapter) starts the next page as a centered bold heading.
 
 \NewCommandCopy\bsu@chapter\chapter
+\ifbsu@classic
+  % Classic: "APPENDIX A" and the title head the same page.
+  \renewcommand\appendix{%
+    \clearpage
+    \setcounter{chapter}{0}%
+    \renewcommand\chaptername{\appendixname}%
+    \renewcommand\thechapter{\@Alph\c@chapter}%
+    \renewcommand\theHchapter{appendix.\@Alph\c@chapter}}
+\else
 \renewcommand\appendix{%
   \clearpage
   \setcounter{chapter}{0}%
   \renewcommand\thechapter{\@Alph\c@chapter}%
   \renewcommand\theHchapter{appendix.\@Alph\c@chapter}%
   \RenewDocumentCommand\chapter{s o m}{\bsu@appendixchapter{##3}}}
+\fi
 
 \newcommand\bsu@appendixchapter[1]{%
   \clearpage
@@ -662,5 +773,9 @@
 \renewcommand\bibfont{\onehalfspacing}
 \setlength\bibhang{0.5in}
 \setlength\bibsep{6pt}
+% Classic: numbered citations in square brackets, [1] and Author [1].
+\ifbsu@classic
+  \setcitestyle{numbers, square}
+\fi
 
 \endinput

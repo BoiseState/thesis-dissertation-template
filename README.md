@@ -82,6 +82,14 @@ on that platform:
 
 Add `oneside` for a 1.5 inch left margin on every page instead of mirrored
 margins.
+
+Add `classic` for the look the class had before it followed the Graduate
+College's Word template: Computer Modern (Latin Modern) instead of Times,
+numbered bold headings, chapters headed "CHAPTER 1" with the title on the
+next line, blue entries in the table of contents and lists, captions like
+"Figure 2.1: Title", numbered citations, and code on a gray background. The
+PDF is just as accessible. Check with your program first, since the
+Graduate College reviews your format against the Word template.
 Any other option stops the build with an error, so a typo is caught.
 
 ## Keeping It Accessible

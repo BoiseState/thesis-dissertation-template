@@ -7,6 +7,7 @@ doctype: dissertation
 Doctype: dissertation proposal
 capitalized: Dissertation
 twoside: false
+classic: false
 ============================================================
 ============================================================
 TEST 2: PDF title from the optional argument
@@ -27,5 +28,5 @@ See the bsu-cs class documentation for explanation.
 Type  H <return>  for immediate help.
  ...                                              
 l. ...}
-The options are thesis, dissertation, project, proposal, twoside, and oneside.
+The options are thesis, dissertation, project, proposal, twoside, oneside, and classic.
 ============================================================
