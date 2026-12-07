@@ -75,7 +75,9 @@
 \RequirePackage{unicode-math}
 \ifbsu@classic
   \setmainfont{Latin Modern Roman}
-  \setmathfont{Latin Modern Math}
+  % By file name, so MiKTeX installs lm-math on the fly. It does not fetch a
+  % font package for a name lookup, and lm-math is not in a basic install.
+  \setmathfont{latinmodern-math.otf}
   \setmonofont{Latin Modern Mono}
 \else
   \setmainfont{TeX Gyre Termes}
