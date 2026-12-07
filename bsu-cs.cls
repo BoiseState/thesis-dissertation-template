@@ -775,7 +775,7 @@
 \setlength\bibsep{6pt}
 % Classic: numbered citations in square brackets, [1] and Author [1].
 \ifbsu@classic
-  \setcitestyle{numbers, square}
+  \setcitestyle{numbers,square,comma}
 \fi
 
 \endinput
