@@ -73,9 +73,12 @@ them.
 ### Source of Truth
 
 `docs/Boise State Dissertation and Thesis Template.dotm` is the Graduate
-College's Word template, and the class copies its formatting: margins,
-spacing, heading styles, captions, page numbers, and the title, copyright,
-and approval pages. When the Graduate College updates the Word template,
+College's Word template, and with the `wordtemplate` option the class
+copies its formatting: margins, spacing, heading styles, captions, page
+numbers, and the title, copyright, and approval pages. The default classic
+look shares the margins, spacing, page numbers, and front pages.
+`testfiles/layout.lvt` loads `wordtemplate`, since it checks values against
+the Word template. When the Graduate College updates the Word template,
 replace the `.dotm` and compare page by page.
 
 To read the Word template's exact settings, unzip the `.dotm` and read
@@ -148,7 +151,7 @@ texlua scripts/check.lua
 This runs the class's regression tests, lints the class, the samples, and
 the figure source with chktex, builds both samples and four variants with
 other class options (`dissertation,oneside`, `project` with a Creative
-Commons license, `thesis,classic`, and `dissertation,proposal`), fails on any warning in the
+Commons license, `thesis,wordtemplate`, and `dissertation,proposal`), fails on any warning in the
 final build logs, and validates every PDF with veraPDF against PDF/UA-2. The
 variants are defined at the top of `check.lua`. Add one there when you add a
 class option.

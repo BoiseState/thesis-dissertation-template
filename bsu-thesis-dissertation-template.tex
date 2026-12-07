@@ -10,9 +10,10 @@
 % accessibility rules (Section 508 and ADA Title II) point to for PDFs.
 \DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
 
-% Options: thesis (default), dissertation, or project; add oneside for
-% fixed margins instead of mirrored ones, and classic for the older look
-% (Computer Modern, numbered bold headings, blue table of contents).
+% Options: thesis (default), dissertation, or project. Add oneside for
+% fixed margins instead of mirrored ones, and wordtemplate for the look of
+% the Graduate College's Word template (Times, unnumbered headings,
+% author-date citations).
 \documentclass[thesis]{bsu-cs}
 
 % Packages known to work with tagging: booktabs, longtable, tabularx,
@@ -137,19 +138,21 @@ error, because only LuaLaTeX can produce a fully tagged, accessible PDF\@.
 
 \section{Using Headings}
 
-The class provides the heading levels from the Graduate College's Word
-template. Use them in order and do not skip levels.
+The class provides five heading levels. Use them in order and do not skip
+levels.
 
 \begin{itemize}
-  \item \verb|\chapter|: centered and in capitals, on a new page 2 inches
-    from the top.
-  \item \verb|\section|: centered, bold, and in title case.
-  \item \verb|\subsection|: left aligned, underlined, and in title case.
-  \item \verb|\subsubsection|: underlined, title case, and indented once.
-  \item \verb|\paragraph|: underlined, title case, and indented twice.
+  \item \verb|\chapter|: ``CHAPTER 1'' and the title below it, centered,
+    bold, and in capitals, on a new page 2 inches from the top.
+  \item \verb|\section|: numbered, bold, and in larger type.
+  \item \verb|\subsection|: numbered and bold.
+  \item \verb|\subsubsection|: bold.
+  \item \verb|\paragraph|: bold, with the text following on the same line.
 \end{itemize}
 
-Chapters and sections appear in the table of contents automatically. Write
+The \texttt{wordtemplate} class option uses the headings from the Graduate
+College's Word template instead. Chapters, sections, and subsections appear
+in the table of contents automatically. Write
 headings in title case: capitalize the first letter of each word except
 articles and short prepositions.
 
@@ -180,8 +183,9 @@ Your thesis or dissertation must include these pages in this order.
 \subsubsection{Back Matter}
 
 The references come after the main text, followed by any appendices. Each
-appendix starts with a page that reads ``APPENDIX A'' (or B, C, and so on),
-and its title starts the next page.
+appendix starts on a new page headed ``APPENDIX A'' (or B, C, and so on)
+with its title below. With the \texttt{wordtemplate} option, ``APPENDIX A''
+gets a page to itself and the title starts the next page.
 
 \section{Page Format}
 
@@ -197,11 +201,13 @@ all of this for you.
 \subsubsection{Font}
 
 The text must be a 12 point serif font, and Times New Roman is preferred.
-The class uses TeX Gyre Termes, a free Times design, for both text and
-mathematics, such as $E = mc^2$ and
+The class uses Latin Modern, the modern version of \LaTeX's Computer Modern,
+for both text and mathematics, such as $E = mc^2$ and
 \begin{equation}
   \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}.
 \end{equation}
+With the \texttt{wordtemplate} option it uses TeX Gyre Termes, a free Times
+design.
 
 \subsubsection{Margins}
 
@@ -255,7 +261,8 @@ to see.
 
 Put code in a \texttt{code} environment, as in Figure~\ref{fig:code}. It is
 a figure, so it gets a caption below it and appears in the list of figures.
-The class sets the code single spaced in smaller type, and screen readers
+The class sets the code single spaced in smaller type on a gray background,
+and screen readers
 read it line by line as code. That is why the template does not use the
 \texttt{listings} or \texttt{minted} packages: they break the PDF tagging.
 
@@ -274,9 +281,8 @@ for a figure.
 
 \section{Table Formatting}
 
-Tables are aligned left, so do not add \verb|\centering| to them. Table
-captions are left aligned and in bold, and go above the table on the same
-page. The contents of a table may be single spaced. Table~\ref{tab:example}
+The class centers tables, so you do not need \verb|\centering|. Table
+captions are centered and in bold, and go above the table on the same page. The contents of a table may be single spaced. Table~\ref{tab:example}
 is an example.
 
 \begin{table}[htbp]
@@ -312,17 +318,17 @@ the chapter number, so the third table in Appendix B is Table B.3.
 
 \chapter{Citing Sources}
 
-Citations and references are author-date, as in the Word template. Use
-\verb|\citep| for a citation in parentheses, as in this sentence
+Citations are numbered, in square brackets. Use \verb|\citep| for a
+citation on its own, as in this sentence
 \citep{author2011example, doe1903imaginary}, and \verb|\citet| when the
 author is part of the sentence, as in \citet{doe1903imaginary}. List your
 sources in \texttt{references.bib}, and \LaTeX{} builds the reference list
 with \texttt{bsu-chicago.bst}.
 
-If your field uses another style, change \verb|\bibliographystyle|. For
-numbered citations, use \verb|plainnat| and add
-\verb|\setcitestyle{numbers,square}| to the preamble. Use the style your
-field expects, and use it consistently.
+The \texttt{wordtemplate} option switches to author-date citations, such as
+(Doe 1903), as in the Word template. If your field uses another style,
+name it in the \verb|\bibliographystyle| line at the end of this file. Use
+the style your field expects, and use it consistently.
 
 \backmatter
 

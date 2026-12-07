@@ -54,11 +54,11 @@ local variants = {
     },
   },
   {
-    name = "thesis-classic",
+    name = "thesis-wordtemplate",
     from = "bsu-thesis-dissertation-template",
     edits = {
       { "\\documentclass[thesis]{bsu-cs}",
-        "\\documentclass[thesis,classic]{bsu-cs}" },
+        "\\documentclass[thesis,wordtemplate]{bsu-cs}" },
     },
   },
   {
@@ -272,7 +272,7 @@ local pdf_titles = {
   ["build/dissertation-oneside.pdf"] = "Dissertation, one-sided layout",
   ["build/project-license.pdf"] = "Project with a Creative Commons license",
   ["build/dissertation-proposal.pdf"] = "Dissertation proposal",
-  ["build/thesis-classic.pdf"] = "Thesis with the classic look",
+  ["build/thesis-wordtemplate.pdf"] = "Thesis with the Word template look",
 }
 
 local function pdf_title(pdf)

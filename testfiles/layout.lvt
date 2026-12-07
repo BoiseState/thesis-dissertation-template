@@ -1,6 +1,6 @@
 \DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
 \input{regression-test}
-\documentclass{bsu-cs}
+\documentclass[wordtemplate]{bsu-cs}
 \begin{document}
 \START
 \makeatletter

@@ -79,9 +79,11 @@ shows how the samples do against PDF/UA-2.
 ## The Word Template
 
 `Boise State Dissertation and Thesis Template.dotm` is the Graduate
-College's Word template. The LaTeX class follows its formatting (margins,
-spacing, headings, page numbers, and front matter), so check it if you are
-unsure what a page should look like. You do not need Word to use the LaTeX
+College's Word template. With the `wordtemplate` class option, the LaTeX
+class follows its formatting (margins, spacing, headings, page numbers, and
+front matter), so check it if you are unsure what a page should look like.
+The default classic look keeps the margins, spacing, page numbers, and
+front pages but uses its own fonts, headings, and captions. You do not need Word to use the LaTeX
 template.
 
 ## Maintainers

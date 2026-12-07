@@ -1,16 +1,17 @@
 % bsu-cs.cls: Boise State University thesis, dissertation, and project class.
 %
-% Follows the Graduate College Word template
-% (docs/Boise State Dissertation and Thesis Template.dotm) and builds a tagged,
-% accessible PDF (PDF/UA-2). Compile with LuaLaTeX, and put a \DocumentMetadata
+% Uses the classic look of the class by default, or the Graduate College Word
+% template (docs/Boise State Dissertation and Thesis Template.dotm) with the
+% wordtemplate option. Either way it builds a tagged, accessible PDF
+% (PDF/UA-2). Compile with LuaLaTeX, and put a \DocumentMetadata
 % line before \documentclass (see the template files).
 %
 % Class options:
 %   thesis (default), dissertation, project  type of document
 %   proposal                                  build a proposal instead
 %   twoside (default), oneside                mirrored or fixed margins
-%   classic                                   the look of the class before
-%                                             it followed the Word template
+%   classic (default), wordtemplate           Computer Modern and numbered
+%                                             headings, or the Word template
 % Any other option is an error, so a typo does not go unnoticed.
 
 % chktex lints document text, so some of its warnings do not fit class code:
@@ -34,12 +35,13 @@
 \newif\ifbsu@proposal
 \newcommand\bsu@sides{twoside}
 \newif\ifbsu@classic
+\bsu@classictrue
 \ExplSyntaxOn
 \cs_new_protected:Npn \bsu@unknownoption
   {
     \ClassError { bsu-cs } { Unknown~option~`\l_keys_key_str' }
       { The~options~are~thesis,~dissertation,~project,~proposal,~twoside,~ % chktex 39 (expl3 spacing)
-        oneside,~and~classic. }
+        oneside,~classic,~and~wordtemplate. }
   }
 \ExplSyntaxOff
 \DeclareKeys{
@@ -50,6 +52,7 @@
   twoside.code = \renewcommand\bsu@sides{twoside},
   oneside.code = \renewcommand\bsu@sides{oneside},
   classic.code = \bsu@classictrue,
+  wordtemplate.code = \bsu@classicfalse,
   unknown.code = \bsu@unknownoption,
 }
 \ProcessKeyOptions
@@ -64,7 +67,7 @@
 
 %% Fonts: a Times-style serif for text and math (Graduate College requires a
 %% 12 pt serif font and prefers Times New Roman), or Latin Modern, the
-%% OpenType version of Computer Modern, with the classic option. amsmath
+%% OpenType version of Computer Modern, by default. amsmath
 %% must come before unicode-math.
 
 \RequirePackage{amsmath}
@@ -658,18 +661,24 @@
 % right above the table.
 \AddToHook{env/tabular/begin}{\singlespacing}
 \AddToHook{env/table/begin}{\singlespacing}
+% Classic: tables are centered under their centered captions. This goes in
+% \@floatboxreset, since a float resets the alignment after the env hooks.
+\ifbsu@classic
+  \newcommand\bsu@tabletype{table}
+  \g@addto@macro\@floatboxreset{\ifx\@captype\bsu@tabletype\centering\fi}
+\fi
 
-% longtable: single spaced, aligned left, and captioned like other tables.
-% This replaces the tagging code's version of \LT@makecaption and keeps its
-% tagging steps.
+% longtable: single spaced, aligned left (centered in the classic look), and
+% captioned like other tables. This replaces the tagging code's version of
+% \LT@makecaption and keeps its tagging steps.
 \AddToHook{env/longtable/begin}{\singlespacing}
 \def\bsu@LTmakecaption#1#2#3{%
-  \LT@mcol\LT@cols{@{}l@{}}{%
+  \LT@mcol\LT@cols{\ifbsu@classic c\else @{}l@{}\fi}{%
     \ifcsname l__socket_tagsupport/parbox/before_plug_str\endcsname
       \AssignTaggingSocketPlug{parbox/before}{noop}%
       \AssignTaggingSocketPlug{parbox/after}{noop}%
     \fi
-    \hbox to\z@{\parbox[t]{\linewidth}{%
+    \hbox to\z@{\ifbsu@classic\hss\fi\parbox[t]{\linewidth}{%
       \reset@font\bfseries
       \ifbsu@classic
         \centering\noindent#1{#2: }#3%
@@ -682,7 +691,7 @@
 % Done at \begin{document}, after the tagging code has patched longtable.
 \AddToHook{begindocument/before}{%
   \@ifpackageloaded{longtable}{%
-    \setlength\LTleft{\z@}\setlength\LTright{\fill}%
+    \ifbsu@classic\else\setlength\LTleft{\z@}\setlength\LTright{\fill}\fi
     \let\LT@makecaption\bsu@LTmakecaption}{}}
 
 % Code: the kernel's verbatim environment is fully tagged (each line becomes a
