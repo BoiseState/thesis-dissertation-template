@@ -76,6 +76,13 @@ Thank your chair, committee members, fellow students, and anyone else who
 helped with your work. Name any grant or other funding that supported it.
 \end{acknowledgments}
 
+% Optional. Keep it brief and academic: degrees, research, and work.
+\begin{autobiography}
+Stephanie Stacey Starr was born admiring the night sky and has been
+tinkering with telescopes for a long time. Now it is time to find out what
+the aliens did to the atmosphere.
+\end{autobiography}
+
 % Recommended but not required. Your program or chair may ask for different
 % wording; otherwise keep one of the three options below and delete the
 % others.
@@ -118,6 +125,13 @@ dissertation is about. One page is usually enough.
   \item[PDF/UA] Portable Document Format for Universal Accessibility
   \item[TDC] Thesis and Dissertation Coordinator
 \end{abbreviations}
+
+% Optional. Put math symbols in $...$ so screen readers read them as math.
+\begin{symbols}
+  \item[$\sqrt{2}$] Square root of 2
+  \item[$\lambda$] Lambda, used in lambda calculus and sometimes for
+    wavelength
+\end{symbols}
 
 \mainmatter
 
@@ -172,12 +186,14 @@ Your thesis or dissertation must include these pages in this order.
   \item Approval page. Leave its format as it is.
   \item Dedication (optional), page iv.
   \item Acknowledgments.
+  \item Autobiographical sketch (optional).
   \item AI use disclosure statement (recommended).
   \item Abstract.
   \item Table of contents.
   \item List of tables, if you have tables.
   \item List of figures, if you have figures.
   \item List of abbreviations, if you use abbreviations.
+  \item List of symbols, if you use symbols.
 \end{enumerate}
 
 \subsubsection{Back Matter}
@@ -275,7 +291,29 @@ int add(int a, int b)
 
 Write the code exactly as it should appear, with no escaping. An optional
 placement such as \verb|\begin{code}[t]{Caption}| works the same way it does
-for a figure.
+for a figure. Indent with spaces, not tabs, since verbatim shows a tab as a
+single space. Figure~\ref{fig:power} is a longer example in Java.
+
+\begin{code}[tbp]{Repeated Squaring Power Method\label{fig:power}}
+/**
+ * Compute x^n using recursive doubling. O(lg n) multiplications.
+ * @param x  The base value, unlimited precision.
+ * @param n  The exponent, an integer.
+ * @return   The computed power as a BigInteger
+ */
+public static BigInteger power(BigInteger x, int n)
+{
+    BigInteger temp = x;
+    BigInteger result = BigInteger.ONE;
+    while (n != 0) {
+        if ((n & 1) == 1)
+            result = result.multiply(temp);
+        if ((n = n >>> 1) != 0)
+            temp = temp.multiply(temp);
+    }
+    return result;
+}
+\end{code}
 
 \chapter{Tables}\label{ch:tables}
 
@@ -310,6 +348,73 @@ If a table runs over several pages, use the \texttt{longtable} package so
 the header row repeats at the top of each page. Very wide tables can go on a
 landscape page, as in Appendix~\ref{app:data}.
 
+\section{Tables with More Than One Header Row}
+
+When the header takes more than one row, list them all in
+\verb|\tagpdfsetup| inside the \texttt{table} environment, so the setting
+applies to that table only. Table~\ref{tab:search} has three header rows,
+and Tables~\ref{tab:mpi} and~\ref{tab:speedup} have two. Every column
+needs a header, and every cell needs a value, since a screen reader reads a
+blank cell as blank. That is why N and M repeat in each row of
+Table~\ref{tab:speedup}.
+
+\begin{table}[htbp]
+  \tagpdfsetup{table/header-rows={1,2,3}}
+  \caption{Complexity of Selection and Search in Sorted Matrices}%
+  \label{tab:search}
+  \small % smaller type so the table fits between the margins
+  \begin{tabular}{|l|cccc|}
+    \hline
+    Rank & Sorted $X+Y$ & \multicolumn{2}{c}{Matrix with sorted rows}
+      & Matrix with sorted \\
+    & & \multicolumn{2}{c}{and sorted columns} & columns \\ \cline{2-5}
+    & $|X|=|Y|=n$ & $n \times m$, $m \leq n$ & $n \times n$
+      & $n \times m$ \\
+    \hline
+    $k = \Theta(mn)$ or $\Theta(n^2)$ & $\Theta(n)$
+      & $\Theta(m \log (2n/m))$ & $\Theta(n)$ & $\Theta(m \log n)$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \tagpdfsetup{table/header-rows={1,2}}
+  \caption{Comparison of the Slow and Fast MPI Versions}\label{tab:mpi}
+  \begin{tabular}{|cc|l|ccccccc|}
+    \hline
+    \multicolumn{3}{|c|}{Parameters} & \multicolumn{7}{c|}{Process Number} \\
+    \hline
+    N & M & Version & 1 & 5 & 10 & 15 & 20 & 25 & 30 \\ \hline
+    128 & 100 & Slow MPI (s) & 2.11 & 3.91 & 5.78 & 8.26 & 10.91 & 14.17
+      & 19.47 \\ \cline{3-10}
+    128 & 100 & Fast MPI (s) & 2.10 & 1.20 & 1.56 & 1.95 & 2.79 & 3.22
+      & 4.07 \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \tagpdfsetup{table/header-rows={1,2}}
+  \caption{Speedup of the MPI and HPF WRS Codes}\label{tab:speedup}
+  \begin{tabular}{|cc|l|ccccccc|}
+    \hline
+    \multicolumn{3}{|c|}{Parameters} & \multicolumn{7}{c|}{Process Number} \\
+    \hline
+    N & M & Version & 1 & 10 & 20 & 30 & 40 & 50 & 60 \\ \hline
+    128 & 600 & MPI & 1 & 5.18 & 7.67 & 8.24 & 6.99 & 5.55 & 4.49 \\
+    128 & 600 & HPF & 1 & 8.40 & 12.15 & 13.98 & 14.73 & 13.52 & 13.21 \\
+    \hline
+    256 & 300 & MPI & 1 & 6.70 & 7.74 & 6.47 & 5.19 & 3.72 & 2.94 \\
+    256 & 300 & HPF & 0.99 & 7.24 & 9.65 & 10.58 & 10 & 9.48 & 8.73 \\
+    \hline
+    512 & 150 & MPI & 1 & 6.75 & 10.64 & 12.14 & 13.35 & 13.87 & 13.98 \\
+    512 & 150 & HPF & 0.98 & 6.72 & 9.88 & 11.55 & 12.86 & 13.38 & 13.83 \\
+    \hline
+    1024 & 75 & MPI & 1 & 2.13 & 2.30 & 2.36 & 2.38 & 2.39 & 2.40 \\
+    1024 & 75 & HPF & 0.95 & 1.94 & 2.06 & 2.10 & 2.13 & 2.13 & 2.14 \\
+    \hline
+  \end{tabular}
+\end{table}
+
 \section{Table Captions}
 
 Table and figure numbers include the chapter, so the second table in
@@ -340,8 +445,10 @@ the style your field expects, and use it consistently.
 \chapter{Experimental Data}\label{app:data}
 
 The appendices hold material that helps the reader but is not needed in the
-main text. The title given to \verb|\chapter| appears at the top of the page
-after the ``APPENDIX A'' page, and both appear in the table of contents.
+main text. The title given to \verb|\chapter| appears under ``APPENDIX A''
+(or at the top of the next page with the \texttt{wordtemplate} option), and
+both appear in the table of contents. Appendix~\ref{app:setup} describes the
+experimental setup.
 
 \begin{landscape}
 \begin{table}[p]
@@ -374,5 +481,11 @@ after the ``APPENDIX A'' page, and both appear in the table of contents.
 If you need help formatting your document with this template, email the
 primary maintainer, Amit Jain, at
 \href{mailto:ajain@boisestate.edu}{ajain@boisestate.edu}.
+
+\chapter{Experimental Setup}\label{app:setup}
+
+Describe the hardware, software, and settings behind your results here, in
+enough detail that someone else could repeat them. The timing measurements
+in Appendix~\ref{app:data} came from this setup.
 
 \end{document}

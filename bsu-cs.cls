@@ -503,21 +503,27 @@
 
 \newenvironment{dedication}{\bsu@frontheading{Dedication}}{\clearpage}
 \newenvironment{acknowledgments}{\bsu@frontheading{Acknowledgments}}{\clearpage}
+\newenvironment{autobiography}
+  {\bsu@frontheading{Autobiographical Sketch}}{\clearpage}
 \newenvironment{aidisclosure}
   {\bsu@frontheading{AI Use Disclosure Statement}}{\clearpage}
 \newenvironment{abstract}{\bsu@frontheading{Abstract}}{\clearpage}
 
 % List of abbreviations: \item[BSU] Boise State University. The abbreviation
 % starts at the margin and the definition at 1.5 in, as in the Word template.
+% The list of symbols works the same way: \item[$\lambda$] wavelength.
+\newcommand\bsu@termlist[1]{%
+  \bsu@frontheading{#1}%
+  \begin{list}{}{%
+    \setlength\leftmargin{1.5in}\setlength\labelwidth{1.5in}%
+    \setlength\itemindent{0pt}%
+    \setlength\labelsep{0pt}\setlength\itemsep{0pt}%
+    \setlength\parsep{0pt}\setlength\topsep{0pt}%
+    \renewcommand\makelabel[1]{\makebox[\labelwidth][l]{##1}}}}
 \newenvironment{abbreviations}
-  {\bsu@frontheading{List of Abbreviations}%
-   \begin{list}{}{%
-     \setlength\leftmargin{1.5in}\setlength\labelwidth{1.5in}%
-     \setlength\itemindent{0pt}%
-     \setlength\labelsep{0pt}\setlength\itemsep{0pt}%
-     \setlength\parsep{0pt}\setlength\topsep{0pt}%
-     \renewcommand\makelabel[1]{\makebox[\labelwidth][l]{##1}}}}
-  {\end{list}\clearpage}
+  {\bsu@termlist{List of Abbreviations}}{\end{list}\clearpage}
+\newenvironment{symbols}
+  {\bsu@termlist{List of Symbols}}{\end{list}\clearpage} % chktex 10 (list opened in \bsu@termlist)
 
 %% Table of contents and lists of figures and tables -------------------------
 
