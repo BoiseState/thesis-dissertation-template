@@ -79,12 +79,54 @@ shows how the samples do against PDF/UA-2.
 ## The Word Template
 
 `Boise State Dissertation and Thesis Template.dotm` is the Graduate
-College's Word template. With the `wordtemplate` class option, the LaTeX
-class follows its formatting (margins, spacing, headings, page numbers, and
-front matter), so check it if you are unsure what a page should look like.
-The default classic look keeps the margins, spacing, page numbers, and
-front pages but uses its own fonts, headings, and captions. You do not need Word to use the LaTeX
-template.
+College's Word template. You do not need Word to use the LaTeX template,
+but the class can match the Word template's look if your program asks for
+it.
+
+By default the class uses its classic look: Computer Modern (Latin Modern),
+numbered bold headings, chapters headed "CHAPTER 1" with the title on the
+next line, numbered citations, and code on a gray background. The margins,
+spacing, page numbers, and front pages follow the Graduate College's rules
+in both looks, and both build the same accessible PDF.
+
+### Using the Word Template Look
+
+1. Open `bsu-thesis-dissertation-template.tex` (or `bsu-proposal.tex`) and
+   add `wordtemplate` to the options on the `\documentclass` line:
+
+   ```latex
+   \documentclass[thesis,wordtemplate]{bsu-cs}
+   ```
+
+2. Build again: `make` on Mac or Linux, `latexmk` on Windows, or Recompile
+   on Overleaf.
+
+You do not change anything else. The class switches to:
+
+- TeX Gyre Termes, a free Times design, for text and math
+- chapter headings like "CHAPTER ONE: INTRODUCTION", with no numbers on
+  the other headings: sections centered and bold, and lower levels
+  underlined
+- figure captions like "Figure 2.1 Title", and table captions aligned left
+  with tables aligned left under them
+- author-date citations, such as (Doe 1903) from `\citep` and Doe (1903)
+  from `\citet`
+- a page with just "APPENDIX A" before each appendix, with its title at the
+  top of the next page
+- plain code with no gray background, and a black table of contents
+
+To go back, remove `wordtemplate` from the `\documentclass` line. On
+MiKTeX, the Word template look also needs the `tex-gyre` and
+`tex-gyre-math` packages (see the [Windows guide](windows.md)). TeX Live
+and Overleaf already have them.
+
+### Checking a Page Against Word
+
+To see how a page should look in the Word template, open the `.dotm` file
+in Word. Word makes a new document from it, so you cannot change the
+template by accident. The Graduate College also posts the latest version
+on its
+[Template and Formatting page](https://www.boisestate.edu/graduatecollege-success/thesis-and-dissertation/template-and-formatting/).
 
 ## Maintainers
 
