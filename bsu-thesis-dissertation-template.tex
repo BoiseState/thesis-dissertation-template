@@ -34,10 +34,9 @@
 % Title in title case; the title page sets it in capitals. If it has math,
 % give a plain version for the PDF properties too:
 % \title[Bounds on alpha]{Bounds on $\alpha$}
-\title{The Effect of Alien Spaceship Engines on the Thermal Convection of
-  the Atmosphere During the Quaternary Period}
+\title{An Ode to Wabi-sabi: Homage to a Great and Wonderful Person}
 % Your name exactly as the Registrar has it.
-\author{Stephanie Stacey Starr}
+\author{Wabi-sabi Admirer}
 \degree{Master of Science}
 \major{Computer Science}
 \department{Computer Science}
@@ -68,19 +67,21 @@
 
 % Optional.
 \begin{dedication}
-Dedicated to my parents, who taught me to look up.
+Dedicated to Wabi-sabi.
 \end{dedication}
 
+% Thank your chair, committee members, fellow students, and anyone else who
+% helped with your work. Name any grant or other funding that supported it.
 \begin{acknowledgments}
-Thank your chair, committee members, fellow students, and anyone else who
-helped with your work. Name any grant or other funding that supported it.
+The author wishes to express gratitude to Wabi-sabi. This work would have
+been partially supported by some particular grant, if there was one.
 \end{acknowledgments}
 
 % Optional. Keep it brief and academic: degrees, research, and work.
 \begin{autobiography}
-Stephanie Stacey Starr was born admiring the night sky and has been
-tinkering with telescopes for a long time. Now it is time to find out what
-the aliens did to the atmosphere.
+Wabi-sabi Admirer was born admiring Wabi-sabi. Wabi-sabi Admirer has been
+tinkering with admiration of Wabi-sabi for a long time. Now it is time to be
+blessed by Wabi-sabi.
 \end{autobiography}
 
 % Recommended but not required. Your program or chair may ask for different
@@ -340,35 +341,34 @@ is an example.
 
 Screen readers read a table cell by cell and use its header row to say what
 each cell means, so every data table needs one. The template marks the
-first row of each table as its header; if a table has more header rows,
-put \verb|\tagpdfsetup{table/header-rows={1,2}}| just before it. Do not use
+first row of each table as its header. If a table has more header rows,
+tag them inside its \texttt{table} environment, as in
+Section~\ref{sec:headerrows}. Do not use
 tables to lay out text that is not tabular data.
 
 If a table runs over several pages, use the \texttt{longtable} package so
 the header row repeats at the top of each page. Very wide tables can go on a
 landscape page, as in Appendix~\ref{app:data}.
 
-\section{Tables with More Than One Header Row}
+\section{Tables with More Than One Header Row}\label{sec:headerrows}
 
 When the header takes more than one row, list them all in
 \verb|\tagpdfsetup| inside the \texttt{table} environment, so the setting
-applies to that table only. Table~\ref{tab:search} has three header rows,
-and Tables~\ref{tab:mpi} and~\ref{tab:speedup} have two. Every column
-needs a header, and every cell needs a value, since a screen reader reads a
-blank cell as blank. That is why N and M repeat in each row of
-Table~\ref{tab:speedup}.
+applies to that table only. Tables~\ref{tab:search},~\ref{tab:mpi},
+and~\ref{tab:speedup} each have two header rows. Every header cell and data
+cell needs text, since a screen reader reads a blank cell as blank. That is
+why N and M repeat in each row of Table~\ref{tab:speedup}.
 
 \begin{table}[htbp]
-  \tagpdfsetup{table/header-rows={1,2,3}}
+  \tagpdfsetup{table/header-rows={1,2}}
   \caption{Complexity of Selection and Search in Sorted Matrices}%
   \label{tab:search}
   \small % smaller type so the table fits between the margins
   \begin{tabular}{|l|cccc|}
     \hline
-    Rank & Sorted $X+Y$ & \multicolumn{2}{c}{Matrix with sorted rows}
-      & Matrix with sorted \\
-    & & \multicolumn{2}{c}{and sorted columns} & columns \\ \cline{2-5}
-    & $|X|=|Y|=n$ & $n \times m$, $m \leq n$ & $n \times n$
+    Rank & Sorted $X+Y$ & \multicolumn{2}{c}{Sorted rows and columns}
+      & Sorted columns \\ \cline{2-5}
+    Input size & $|X|=|Y|=n$ & $n \times m$, $m \leq n$ & $n \times n$
       & $n \times m$ \\
     \hline
     $k = \Theta(mn)$ or $\Theta(n^2)$ & $\Theta(n)$
