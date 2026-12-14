@@ -30,7 +30,7 @@ fonts.
 
 ## 3. Write
 
-Edit the `.tex` file you set as the main document. Keep `bsu-cs.cls`,
+Edit the `.tex` file you set as the main document. Keep `bsu.cls`,
 `bsu-chicago.bst`, `latexmkrc`, and `references.bib` in the project. Upload your figures with
 the **Upload** button in the file list, and put your citations in
 `references.bib`.

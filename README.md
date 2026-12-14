@@ -42,7 +42,7 @@ you are viewing, so they stay current without editing this file.
 - `bsu-thesis-dissertation-template.tex` - Start here for a thesis,
   dissertation, or project report. It also explains the formatting rules.
 - `bsu-proposal.tex` - Start here for a proposal.
-- `bsu-cs.cls` - The class. Keep it in the same folder as your `.tex` file.
+- `bsu.cls` - The class. Keep it in the same folder as your `.tex` file.
 - `references.bib` - Example bibliography.
 - `bsu-chicago.bst` - Author-date reference style that matches the Word
   template.
@@ -75,10 +75,10 @@ on that platform:
 ## Class Options
 
 ```latex
-\documentclass[thesis]{bsu-cs}           % default
-\documentclass[dissertation]{bsu-cs}
-\documentclass[project]{bsu-cs}          % project report
-\documentclass[thesis,proposal]{bsu-cs}  % proposal
+\documentclass[thesis]{bsu}           % default
+\documentclass[dissertation]{bsu}
+\documentclass[project]{bsu}          % project report
+\documentclass[thesis,proposal]{bsu}  % proposal
 ```
 
 Add `oneside` for a 1.5 inch left margin on every page instead of mirrored

@@ -17,14 +17,14 @@ pdftitle: Plain title
 ============================================================
 TEST 3: Missing front page information (only the title was given)
 ============================================================
-Class bsu-cs Warning: No \author given; the front pages need it.
-Class bsu-cs Warning: No \advisor given; the front pages need it.
+Class bsu Warning: No \author given; the front pages need it.
+Class bsu Warning: No \advisor given; the front pages need it.
 ============================================================
 ============================================================
 TEST 4: An unknown option is an error
 ============================================================
-! Class bsu-cs Error: Unknown option `disertation'.
-See the bsu-cs class documentation for explanation.
+! Class bsu Error: Unknown option `disertation'.
+See the bsu class documentation for explanation.
 Type  H <return>  for immediate help.
  ...                                              
 l. ...}

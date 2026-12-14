@@ -48,7 +48,7 @@ release it.
 
 | Path | What it is |
 |---|---|
-| `bsu-cs.cls` | The class. Everything about formatting lives here. |
+| `bsu.cls` | The class. Everything about formatting lives here. |
 | `bsu-thesis-dissertation-template.tex` | Thesis, dissertation, and project report sample. It doubles as the formatting guide for students. |
 | `bsu-proposal.tex` | Proposal sample. |
 | `references.bib` | Example bibliography used by both samples. |
@@ -195,7 +195,7 @@ Suppress a warning only when it is wrong, and say why next to it:
 
 - chktex settings are in `.chktexrc`. It tells chktex that `code` is a
   verbatim environment and lists commands that stand alone on a line.
-- `bsu-cs.cls` turns off three chktex warnings for the whole file (1, 15,
+- `bsu.cls` turns off three chktex warnings for the whole file (1, 15,
   and 17) and one on a single line (39), with a comment on each. chktex
   lints document text and misreads macro code.
 - The approval page sets `\hbadness` to 10000. Its text is the student's
@@ -439,7 +439,7 @@ texlua scripts/release.lua
 ```
 
 The dry run shows the tag and every command without changing anything. The
-real run puts the date in the `\ProvidesClass` line of `bsu-cs.cls`, runs
+real run puts the date in the `\ProvidesClass` line of `bsu.cls`, runs
 the full check, commits, tags, and pushes the commit and the tag. Pushing
 the tag starts the release workflow, which builds everything again and
 publishes the release.

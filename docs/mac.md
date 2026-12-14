@@ -15,7 +15,7 @@ git clone https://github.com/BoiseState/thesis-dissertation-template.git thesis
 cd thesis
 ```
 
-Keep `bsu-cs.cls`, `bsu-chicago.bst`, `latexmkrc`, and `references.bib` in
+Keep `bsu.cls`, `bsu-chicago.bst`, `latexmkrc`, and `references.bib` in
 the same folder as your `.tex` file.
 
 ## 2. Set Up Your Mac

@@ -9,7 +9,7 @@
 --
 --   1. checks that you are on the default branch, with no changes, and up
 --      to date with origin
---   2. puts the date in the \ProvidesClass line of bsu-cs.cls
+--   2. puts the date in the \ProvidesClass line of bsu.cls
 --   3. runs the full check (scripts/check.lua)
 --   4. commits, tags, and pushes the commit and the tag
 --
@@ -106,22 +106,22 @@ end
 print("Releasing " .. tag)
 
 -- 2. Date and version in the class.
-local cls = read("bsu-cs.cls")
-local line = "\\ProvidesClass{bsu-cs}[" .. os.date("%Y/%m/%d") .. " v" .. tag
+local cls = read("bsu.cls")
+local line = "\\ProvidesClass{bsu}[" .. os.date("%Y/%m/%d") .. " v" .. tag
   .. " Boise State thesis and dissertation class]"
 local updated, count = cls:gsub("\\ProvidesClass{bsu%-cs}%[[^\n]*%]", function()
   return line
 end)
 if count ~= 1 then
-  fail("cannot find the \\ProvidesClass line in bsu-cs.cls")
+  fail("cannot find the \\ProvidesClass line in bsu.cls")
 end
 print(line)
 if not dry_run then
-  write("bsu-cs.cls", updated)
+  write("bsu.cls", updated)
 end
 
 if ci then
-  run("git commit -q -m \"Release " .. tag .. "\" bsu-cs.cls")
+  run("git commit -q -m \"Release " .. tag .. "\" bsu.cls")
   run("git tag -a " .. tag .. " -m \"Release " .. tag .. "\"")
   local output = os.getenv("GITHUB_OUTPUT")
   if output and not dry_run then
@@ -135,13 +135,13 @@ end
 -- 3. Check everything before anything leaves this computer.
 -- If it fails, put the class back so the next try starts clean.
 run("texlua scripts/check.lua", function()
-  os.execute("git checkout -- bsu-cs.cls")
-  print("The check failed, so bsu-cs.cls was restored. Fix the problem and run again.")
+  os.execute("git checkout -- bsu.cls")
+  print("The check failed, so bsu.cls was restored. Fix the problem and run again.")
 end)
 
 -- 4. Commit, tag, and push. The check just passed, so skip the pre-push
 -- hook rather than run it twice.
-run("git commit -q -m \"Release " .. tag .. "\" bsu-cs.cls")
+run("git commit -q -m \"Release " .. tag .. "\" bsu.cls")
 run("git tag -a " .. tag .. " -m \"Release " .. tag .. "\"")
 -- If a push fails, the commit and tag exist only here. Pull or fix the
 -- problem, then push both by hand, or undo them to start over.

@@ -9,7 +9,7 @@ on:
   push:
     branches: [master]
     paths:
-      - "bsu-cs.cls"
+      - "bsu.cls"
       - "*.tex"
       - "scripts/check.lua"
       - ".github/workflows/miktex.yml"

@@ -1,6 +1,6 @@
 # Scripts
 
-Run everything from the template folder (the one with `bsu-cs.cls`).
+Run everything from the template folder (the one with `bsu.cls`).
 
 ## check.lua - Build and Check
 
@@ -30,7 +30,7 @@ and CI all run this script.
 
 Names the release for today's date (`2026.12.03`, or `2026.12.03.2` for a
 second release that day), puts the date in the `\ProvidesClass` line of
-`bsu-cs.cls`, runs the full check, then commits, tags, and pushes. Pushing
+`bsu.cls`, runs the full check, then commits, tags, and pushes. Pushing
 the tag starts the release workflow, which publishes the GitHub Release.
 
 ```

@@ -40,15 +40,15 @@ local variants = {
     name = "dissertation-oneside",
     from = "bsu-thesis-dissertation-template",
     edits = {
-      { "\\documentclass[thesis]{bsu-cs}",
-        "\\documentclass[dissertation,oneside]{bsu-cs}" },
+      { "\\documentclass[thesis]{bsu}",
+        "\\documentclass[dissertation,oneside]{bsu}" },
     },
   },
   {
     name = "project-license",
     from = "bsu-thesis-dissertation-template",
     edits = {
-      { "\\documentclass[thesis]{bsu-cs}", "\\documentclass[project]{bsu-cs}" },
+      { "\\documentclass[thesis]{bsu}", "\\documentclass[project]{bsu}" },
       { "% \\license[by-nc.pdf]{Creative Commons Attribution-NonCommercial 4.0\n%   International License}",
         "\\license{Creative Commons Attribution-NonCommercial 4.0\n  International License}" },
     },
@@ -57,16 +57,16 @@ local variants = {
     name = "thesis-wordtemplate",
     from = "bsu-thesis-dissertation-template",
     edits = {
-      { "\\documentclass[thesis]{bsu-cs}",
-        "\\documentclass[thesis,wordtemplate]{bsu-cs}" },
+      { "\\documentclass[thesis]{bsu}",
+        "\\documentclass[thesis,wordtemplate]{bsu}" },
     },
   },
   {
     name = "dissertation-proposal",
     from = "bsu-proposal",
     edits = {
-      { "\\documentclass[thesis,proposal]{bsu-cs}",
-        "\\documentclass[dissertation,proposal]{bsu-cs}" },
+      { "\\documentclass[thesis,proposal]{bsu}",
+        "\\documentclass[dissertation,proposal]{bsu}" },
     },
   },
 }
@@ -82,7 +82,7 @@ local student_files = {
   "scripts/README.md",
   "scripts/check.lua",
   "docs/maintainers.md",
-  "bsu-cs.cls",
+  "bsu.cls",
   "bsu-thesis-dissertation-template.tex",
   "bsu-proposal.tex",
   "references.bib",
@@ -107,7 +107,7 @@ local student_files = {
 
 -- LaTeX sources to lint.
 local sources = {
-  "bsu-cs.cls",
+  "bsu.cls",
   "bsu-thesis-dissertation-template.tex",
   "bsu-proposal.tex",
   "figures/points-by-team.tex",

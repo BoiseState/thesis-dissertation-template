@@ -1,4 +1,4 @@
-% bsu-cs.cls: Boise State University thesis, dissertation, and project class.
+% bsu.cls: Boise State University thesis, dissertation, and project class.
 %
 % Uses the classic look of the class by default, or the Graduate College Word
 % template (docs/Boise State Dissertation and Thesis Template.dotm) with the
@@ -24,7 +24,7 @@
 % chktex-file 17
 
 \NeedsTeXFormat{LaTeX2e}[2025/06/01]
-\ProvidesClass{bsu-cs}[2026/12/07 v2026.12.07 Boise State thesis and dissertation class]
+\ProvidesClass{bsu}[2026/12/07 v2026.12.07 Boise State thesis and dissertation class]
 
 \RequirePackage{iftex}
 \RequireLuaTeX
@@ -39,7 +39,7 @@
 \ExplSyntaxOn
 \cs_new_protected:Npn \bsu@unknownoption
   {
-    \ClassError { bsu-cs } { Unknown~option~`\l_keys_key_str' }
+    \ClassError { bsu } { Unknown~option~`\l_keys_key_str' }
       { The~options~are~thesis,~dissertation,~project,~proposal,~twoside,~ % chktex 39 (expl3 spacing)
         oneside,~classic,~and~wordtemplate. }
   }
@@ -60,7 +60,7 @@
 \LoadClass[12pt,letterpaper,\bsu@sides,openany]{book}
 
 \IfDocumentMetadataTF{}{%
-  \ClassError{bsu-cs}{Missing \string\DocumentMetadata}{%
+  \ClassError{bsu}{Missing \string\DocumentMetadata}{%
     Put \string\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
     before \string\documentclass\space so the PDF is tagged and
     accessible.}}
@@ -230,7 +230,7 @@
 % Warn about information the front pages need but that was never given.
 \newcommand\bsu@require[2]{%
   \ifx#1\@empty
-    \ClassWarningNoLine{bsu-cs}{No \string#2 given; the front pages need it}%
+    \ClassWarningNoLine{bsu}{No \string#2 given; the front pages need it}%
   \fi}
 \renewcommand\maketitle{%
   \bsu@require\bsu@title\title

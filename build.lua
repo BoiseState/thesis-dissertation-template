@@ -7,9 +7,9 @@
 -- results, citation punctuation, and so on) and l3build compares the log
 -- with the saved .tlg file. scripts/check.lua runs these first.
 
-module = "bsu-cs"
+module = "bsu"
 
-sourcefiles = { "bsu-cs.cls", "bsu-chicago.bst" }
+sourcefiles = { "bsu.cls", "bsu-chicago.bst" }
 installfiles = sourcefiles
 -- The class needs LuaLaTeX.
 checkengines = { "luatex" }

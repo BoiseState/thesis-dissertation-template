@@ -7,7 +7,7 @@ covers the few things you need to know to write your thesis with them.
 ## Open the Folder, Not the File
 
 Use **File > Open Folder** and pick the template folder (the one with
-`bsu-cs.cls` in it). The `.vscode` settings in that folder are what make
+`bsu.cls` in it). The `.vscode` settings in that folder are what make
 the build work, and VS Code only reads them when you open the whole folder.
 
 The first time, VS Code asks two things:

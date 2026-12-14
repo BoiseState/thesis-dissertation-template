@@ -4,15 +4,15 @@ Pick the guide for where you will write. Each one walks through getting the
 template, setting up your computer (with a setup script or by hand),
 building your first PDF, and checking it for accessibility.
 
+Overleaf is the quickest way to start. A local install takes longer to set
+up but builds faster and works offline.
+
 | Guide | Use it if |
 |---|---|
+| [Overleaf](overleaf.md) | You want to write in your browser with nothing to install. |
 | [Windows](windows.md) | You write on Windows 10 or 11. |
 | [Mac](mac.md) | You write on macOS. |
 | [Linux](linux.md) | You write on Ubuntu, Debian, Fedora, or another distribution. |
-| [Overleaf](overleaf.md) | You want to write in your browser with nothing to install. |
-
-Overleaf is the quickest way to start. A local install takes longer to set
-up but builds faster and works offline.
 
 ## Why LuaLaTeX and Accessible PDFs
 
@@ -95,7 +95,7 @@ in both looks, and both build the same accessible PDF.
    add `wordtemplate` to the options on the `\documentclass` line:
 
    ```latex
-   \documentclass[thesis,wordtemplate]{bsu-cs}
+   \documentclass[thesis,wordtemplate]{bsu}
    ```
 
 2. Build again: `make` on Mac or Linux, `latexmk` on Windows, or Recompile
