@@ -109,7 +109,7 @@ print("Releasing " .. tag)
 local cls = read("bsu.cls")
 local line = "\\ProvidesClass{bsu}[" .. os.date("%Y/%m/%d") .. " v" .. tag
   .. " Boise State thesis and dissertation class]"
-local updated, count = cls:gsub("\\ProvidesClass{bsu%-cs}%[[^\n]*%]", function()
+local updated, count = cls:gsub("\\ProvidesClass{bsu}%[[^\n]*%]", function()
   return line
 end)
 if count ~= 1 then
