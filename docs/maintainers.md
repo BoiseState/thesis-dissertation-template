@@ -162,7 +162,8 @@ class option.
   `NAME-verbose.html` (every rule in the profile, passed or failed). In
   GitHub Actions the check also adds a results table to the run's summary
   page.
-- `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP.
+- `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP (named
+  `bsu-thesis-template-<release>.zip` when `RELEASE_TAG` is set).
   Its contents are the `student_files` list in `check.lua`.
 - `VERAPDF` overrides the veraPDF command, for example
   `VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4"`.
@@ -446,12 +447,14 @@ publishes the release.
 
 ### After a Release
 
-Students download `bsu-thesis-template.zip` from the release. The README's
-Samples links use GitHub's `releases/latest/download/<file>` URLs, so they
-pick up the new release on their own as long as the asset names in
-`release.yml` stay the same. The pages workflow runs after every release
-and puts the new sample PDFs and accessibility results on the project
-site.
+Students download `bsu-thesis-template-<release>.zip` from the release.
+The README's sample PDF links use GitHub's `releases/latest/download/<file>`
+URLs, so they pick up the new release on their own as long as those asset
+names in `release.yml` stay the same. The ZIP's name changes every release,
+so the README links to the latest release page and the site's Download
+button reads the name from the release's assets. The pages workflow runs
+after every release and puts the new sample PDFs and accessibility results
+on the project site.
 
 The README's badges and Samples links are relative (`../../actions/...`,
 `../../releases/...`), so they point at whichever repository shows the

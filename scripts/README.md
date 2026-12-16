@@ -19,7 +19,8 @@ each PDF in `build/verapdf`.
 
 - `--no-verapdf` skips veraPDF.
 - `--package` also builds `build/bsu-thesis-template.zip`, the student ZIP
-  that releases publish.
+  that releases publish (named `bsu-thesis-template-<release>.zip` when
+  `RELEASE_TAG` is set).
 - Set `VERAPDF` to use a veraPDF that is not on your PATH, such as
   `VERAPDF="docker run --rm -v \"$PWD\":/work -w /work verapdf/cli:v1.30.4"`.
 

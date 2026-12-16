@@ -11,7 +11,6 @@
 </head>
 <body>
   {% assign repo = site.github.repository_url | default: "https://github.com/BoiseState/thesis-dissertation-template" %}
-  {% assign latest = repo | append: "/releases/latest/download/" %}
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -39,7 +38,10 @@
       <h1>Write your thesis or dissertation in LaTeX</h1>
       <p>{{ site.description | strip }} The class follows the Graduate College's Word template and builds a tagged PDF that passes PDF/UA-2.</p>
       <div class="actions">
-        <a class="button primary" href="{{ latest }}bsu-thesis-template.zip">Download the template (ZIP)</a>
+        {% comment %} The ZIP is named for its release (bsu-thesis-template-2026.12.14.zip), so find it in the release's assets from release.json. Without one, send students to the latest release. {% endcomment %}
+        {% assign zip = repo | append: "/releases/latest" %}
+        {% for a in site.data.release.assets %}{% if a.name contains "bsu-thesis-template" and a.name contains ".zip" %}{% assign zip = a.url %}{% endif %}{% endfor %}
+        <a class="button primary" href="{{ zip }}">Download the template (ZIP)</a>
         <a class="button" href="{{ '/samples.html' | relative_url }}">Samples</a>
         <a class="button" href="{{ '/accessibility.html' | relative_url }}">Accessibility results</a>
       </div>

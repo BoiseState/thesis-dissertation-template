@@ -53,7 +53,7 @@ jobs:
         if: always() && runner.os == 'Linux'
         with:
           name: bsu-thesis-template
-          path: build/bsu-thesis-template.zip
+          path: build/bsu-thesis-template*.zip
           if-no-files-found: ignore
 
       # The veraPDF summary and verbose reports, kept even when the check

@@ -471,7 +471,13 @@ local function remove_tree(path)
 end
 
 local function package(pdfs)
+  -- A release names the ZIP and its folder for the release, like
+  -- bsu-thesis-template-2026.12.14, so students can tell which one they have.
   local name = "bsu-thesis-template"
+  local tag = os.getenv("RELEASE_TAG")
+  if tag and tag ~= "" then
+    name = name .. "-" .. tag
+  end
   local dir = "build/" .. name
   -- Start empty, so a file dropped from student_files does not linger.
   remove_tree(dir)

@@ -5,7 +5,8 @@ Plan on about 30 minutes, most of it waiting for the download.
 
 ## 1. Get the Template
 
-Download `bsu-thesis-template.zip` from the newest release on the
+Download the `bsu-thesis-template` ZIP (named for the release, like
+`bsu-thesis-template-2026.12.14.zip`) from the newest release on the
 template's GitHub page. It has just the files you need and the sample PDFs.
 If there is no release yet, use **Code > Download ZIP** instead. Unzip it,
 or clone the repository with git so you can pull in fixes later:

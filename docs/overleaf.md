@@ -6,7 +6,8 @@ email.
 
 ## 1. Upload the Template
 
-1. Download `bsu-thesis-template.zip` from the newest release on the
+1. Download the `bsu-thesis-template` ZIP (named for the release, like
+   `bsu-thesis-template-2026.12.14.zip`) from the newest release on the
    template's GitHub page (or use **Code > Download ZIP** if there is no
    release yet). Do not unzip it.
 2. In Overleaf, click **New Project > Upload Project** and choose the ZIP

@@ -28,7 +28,7 @@ From the latest release:
 
 - [Thesis and dissertation sample (PDF)](../../releases/latest/download/bsu-thesis-dissertation-template.pdf)
 - [Proposal sample (PDF)](../../releases/latest/download/bsu-proposal.pdf)
-- [Student download (ZIP)](../../releases/latest/download/bsu-thesis-template.zip): the files you need
+- [Student download (ZIP)](../../releases/latest): `bsu-thesis-template-<release>.zip`, the files you need
   to write, the setup guides, and the setup scripts
 - [Accessibility results](https://boisestate.github.io/thesis-dissertation-template/accessibility.html):
   whether each sample meets PDF/UA-2, in plain words, with veraPDF's
@@ -159,7 +159,7 @@ Releases are named by date, like `2026.12.03`. To cut one, click **Run
 workflow** on the release workflow in the Actions tab, or run `texlua
 scripts/release.lua` (add `--dry-run` to preview) from your clone. Either
 way stamps the date in the class, checks everything, and publishes a
-GitHub Release with `bsu-thesis-template.zip` (just the files a student needs, the setup
+GitHub Release with `bsu-thesis-template-<release>.zip` (just the files a student needs, the setup
 guides, and the sample PDFs), `accessibility-report.pdf` (whether each
 sample meets PDF/UA-2, in plain words), and `verapdf-detailed-reports.zip`
 (veraPDF's own reports). The same results go at the top of the release

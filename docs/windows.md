@@ -5,7 +5,8 @@ PDF. Plan on about an hour, most of it waiting for TeX Live to download.
 
 ## 1. Get the Template
 
-Download `bsu-thesis-template.zip` from the newest release on the
+Download the `bsu-thesis-template` ZIP (named for the release, like
+`bsu-thesis-template-2026.12.14.zip`) from the newest release on the
 template's GitHub page. It has just the files you need and the sample PDFs.
 If there is no release yet, use **Code > Download ZIP** instead. Unzip it
 somewhere you will remember, such as `Documents\thesis`. If you use git,
