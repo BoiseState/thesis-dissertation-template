@@ -69,7 +69,10 @@ jobs:
       # Check every link and anchor on the built site, so a broken one stops
       # the deploy. The site lives under /<repo>/, so copy it there for
       # root-relative links to resolve. --index-files lets a link to a
-      # folder find the anchors in its index.html.
+      # folder find the anchors in its index.html. Some outside sites (like
+      # texstudio.org) are slow to answer GitHub's runners, so give them
+      # longer, and list a timeout in the report without failing the deploy.
+      # A broken link or anchor still fails it.
       - name: Stage the site for the link check
         run: |
           mkdir -p "$RUNNER_TEMP/site"
@@ -79,6 +82,7 @@ jobs:
         with:
           args: >-
             --no-progress --include-fragments --max-retries 3
+            --timeout 45 --retry-wait-time 5 --accept-timeouts
             --root-dir ${{ runner.temp }}/site --index-files index.html
             '${{ runner.temp }}/site/${{ github.event.repository.name }}/**/*.html'
       - uses: actions/upload-pages-artifact@v5
